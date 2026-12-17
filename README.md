@@ -59,4 +59,4 @@ Caffeine запрашивает только необходимый миниму
 
 Лицензия **GPL-3.0** — подробнее в [`LICENSE`](LICENSE).
 
-> Проект основан на [Caffeine](https://github.com/MrSIHAB/caffeine) © Shoaib Hossain (MIT).
+> Проект основан на [Caffeine](https://github.com/MrSIHAB/caffeine) © Shoaib Hossain (MIT). Оригинальный текст лицензии MIT сохранён в [`NOTICE`](NOTICE).
