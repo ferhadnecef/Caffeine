@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Caffeine</string>
+    <string name="widget_name">Управление Caffeine</string>
+    <string name="widget_description">Не даёт экрану гаснуть: 15 мин, 30 мин, 45 мин, 1 час или бесконечно.</string>
+    <string name="tile_label">Caffeine</string>
+    <string name="notification_channel_name">Caffeine — бодрствование экрана</string>
+    <string name="notification_channel_description">Показывает обратный отсчёт активного режима и быстрые кнопки.</string>
+    <string name="notification_title_active">CAFFEINE // АКТИВНО</string>
+    <string name="notification_text_infinite">Экран не гаснет (бесконечно)</string>
+    <string name="notification_action_extend">+5 МИН</string>
+    <string name="notification_action_stop">СТОП</string>
+    <string name="preset_15m_short">15 мин</string>
+    <string name="preset_30m_short">30 мин</string>
+    <string name="preset_45m_short">45 мин</string>
+    <string name="preset_1h_short">1 ч</string>
+    <string name="preset_inf_short">∞</string>
+    <string name="widget_title">CAFFEINE</string>
+    <string name="widget_standby">ОЖИДАНИЕ</string>
+    <string name="widget_toggle_cd">Включить/выключить Caffeine</string>
+    <string name="widget_prev_cd">Уменьшить длительность</string>
+    <string name="widget_next_cd">Увеличить длительность</string>
+    <string name="capsule_title">Капсула (Magic Capsule)</string>
+    <string name="capsule_subtitle">Показывать капсулу с чашкой кофе и таймером, пока Caffeine активен.</string>
+</resources>

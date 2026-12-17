@@ -1,8 +1,11 @@
 package com.example
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -150,6 +153,22 @@ private fun CaffeineAppShell(
     }
   }
 
+  val requestCapsuleToggle: (Boolean) -> Unit = { enabled ->
+    if (
+      enabled &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+        !Settings.canDrawOverlays(context)
+    ) {
+      context.startActivity(
+        Intent(
+          Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+          Uri.parse("package:${context.packageName}"),
+        )
+      )
+    }
+    viewModel.onToggleCapsule(enabled)
+  }
+
   // Handle back gesture from secondary tab cleanly
   BackHandler(enabled = currentTab != CaffeineTab.CAFFEINE) {
     currentTab = CaffeineTab.CAFFEINE
@@ -209,6 +228,7 @@ private fun CaffeineAppShell(
               hasNotificationPermission = hasNotificationPermission,
               viewModel = viewModel,
               onRequestNotificationIfNeeded = requestNotifIfNeeded,
+            onToggleCapsule = requestCapsuleToggle,
             )
           }
         }
@@ -265,6 +285,7 @@ private fun CaffeineAppShell(
             hasNotificationPermission = hasNotificationPermission,
             viewModel = viewModel,
             onRequestNotificationIfNeeded = requestNotifIfNeeded,
+            onToggleCapsule = requestCapsuleToggle,
           )
         }
       }
@@ -282,6 +303,7 @@ private fun TabContent(
   hasNotificationPermission: Boolean,
   viewModel: CaffeineViewModel,
   onRequestNotificationIfNeeded: () -> Unit,
+  onToggleCapsule: (Boolean) -> Unit,
 ) {
   when (currentTab) {
     CaffeineTab.CAFFEINE ->
@@ -317,6 +339,7 @@ private fun TabContent(
         onSelectLowBatteryGuard = viewModel::onSelectLowBatteryGuard,
         onSelectQuickTileMode = viewModel::onSelectQuickTileMode,
         onRequestNotificationPermission = onRequestNotificationIfNeeded,
+        onToggleCapsule = onToggleCapsule,
         onRefreshWidgets = viewModel::refreshTelemetryAndWidgets,
       )
   }

@@ -88,6 +88,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -120,6 +121,7 @@ fun WidgetSetupScreen(
   onSelectLowBatteryGuard: (Int) -> Unit,
   onSelectQuickTileMode: (QuickTileMode) -> Unit,
   onRequestNotificationPermission: () -> Unit,
+  onToggleCapsule: (Boolean) -> Unit,
   onRefreshWidgets: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -477,6 +479,35 @@ fun WidgetSetupScreen(
             )
           }
 
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+          ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+              Text(
+                text = stringResource(R.string.capsule_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = stringResource(R.string.capsule_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+            Switch(
+              checked = state.capsuleEnabled,
+              onCheckedChange = onToggleCapsule,
+              modifier = Modifier.testTag("capsule_switch"),
+              colors =
+                SwitchDefaults.colors(
+                  checkedThumbColor = Color.White,
+                  checkedTrackColor = NothingRed,
+                ),
+            )
+          }
+
           Column {
             Text(
               text = "Low-battery safeguard (unplugged)",
@@ -520,257 +551,8 @@ fun WidgetSetupScreen(
         }
       }
 
-      DeveloperCreditCard()
-
-      SupportDeveloperCard()
-
       Spacer(modifier = Modifier.height(16.dp))
     }
-  }
-}
-
-@Composable
-private fun DeveloperCreditCard() {
-  val uriHandler = LocalUriHandler.current
-  val openSafely: (String) -> Unit = { url ->
-    try {
-      uriHandler.openUri(url)
-    } catch (_: Exception) {
-    }
-  }
-
-  Surface(
-    shape = RoundedCornerShape(22.dp),
-    color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-    modifier = Modifier.fillMaxWidth().testTag("developer_credit_card"),
-  ) {
-    Column(
-      modifier = Modifier.padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-          Box(
-            modifier =
-              Modifier
-                .size(8.dp)
-                .clip(CircleShape)
-                .background(NothingRed)
-          )
-          Spacer(modifier = Modifier.width(8.dp))
-          Text(
-            text = "DEVELOPER",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-
-        Surface(
-          shape = CircleShape,
-          color = MaterialTheme.colorScheme.surfaceVariant,
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        ) {
-          Text(
-            text = "@MRSIHAB",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-          )
-        }
-      }
-
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-          text = "Shoaib Hossain",
-          style = MaterialTheme.typography.titleLarge,
-          color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-          text = "Software Engineer & Open-Source Contributor · Web, Mobile, Desktop & Backend",
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-          text = "STACK: TS · DART · GO · FLUTTER · DENO · REACT · NODE",
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        DeveloperLinkPill(
-          label = "GITHUB",
-          icon = Icons.Outlined.Person,
-          onClick = { openSafely("https://github.com/MrSIHAB") },
-          modifier = Modifier.weight(1f).testTag("dev_link_github"),
-        )
-        DeveloperLinkPill(
-          label = "REPO",
-          icon = Icons.Outlined.Code,
-          onClick = { openSafely("https://github.com/MrSIHAB/caffeine") },
-          modifier = Modifier.weight(1f).testTag("dev_link_repo"),
-        )
-        DeveloperLinkPill(
-          label = "WEB",
-          icon = Icons.Outlined.Language,
-          onClick = { openSafely("https://port.sihab.deno.net") },
-          modifier = Modifier.weight(1f).testTag("dev_link_website"),
-        )
-      }
-    }
-  }
-}
-
-@Composable
-private fun SupportDeveloperCard() {
-  val uriHandler = LocalUriHandler.current
-  val view = LocalView.current
-
-  Surface(
-    shape = RoundedCornerShape(22.dp),
-    color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-    modifier = Modifier.fillMaxWidth().testTag("support_developer_card"),
-  ) {
-    Column(
-      modifier = Modifier.padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-          Box(
-            modifier =
-              Modifier
-                .size(8.dp)
-                .clip(CircleShape)
-                .background(NothingRed)
-          )
-          Spacer(modifier = Modifier.width(8.dp))
-          Text(
-            text = "SUPPORT & DONATE",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-
-        Surface(
-          shape = CircleShape,
-          color = MaterialTheme.colorScheme.surfaceVariant,
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        ) {
-          Text(
-            text = "PATREON · COFFEE",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-          )
-        }
-      }
-
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-          text = "Buy Shoaib a coffee",
-          style = MaterialTheme.typography.titleLarge,
-          color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-          text =
-            "Caffeine is free, offline, and ad-free. Support continued open-source development via Patreon or Buy Me a Coffee.",
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-
-      Button(
-        onClick = {
-          NothingHaptics.performHeatingToggle(view, turningOn = true)
-          try {
-            uriHandler.openUri("https://bit.ly/m/shoaibhossain")
-          } catch (_: Exception) {
-          }
-        },
-        shape = CircleShape,
-        colors =
-          ButtonDefaults.buttonColors(
-            containerColor = NothingRed,
-            contentColor = Color.White,
-          ),
-        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("support_donate_button"),
-      ) {
-        Icon(
-          imageVector = Icons.Outlined.Coffee,
-          contentDescription = "Support developer",
-          modifier = Modifier.size(18.dp),
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-          text = "SUPPORT & DONATE",
-          style = MaterialTheme.typography.labelLarge,
-          fontWeight = FontWeight.Bold,
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Icon(
-          imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-          contentDescription = null,
-          modifier = Modifier.size(14.dp),
-        )
-      }
-    }
-  }
-}
-
-@Composable
-private fun DeveloperLinkPill(
-  label: String,
-  icon: androidx.compose.ui.graphics.vector.ImageVector,
-  onClick: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  Row(
-    modifier =
-      modifier
-        .minimumInteractiveComponentSize()
-        .height(48.dp)
-        .clip(CircleShape)
-        .background(MaterialTheme.colorScheme.surfaceVariant)
-        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-        .clickable(onClick = onClick)
-        .padding(horizontal = 10.dp),
-    horizontalArrangement = Arrangement.Center,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Icon(
-      imageVector = icon,
-      contentDescription = label,
-      tint = MaterialTheme.colorScheme.onSurface,
-      modifier = Modifier.size(15.dp),
-    )
-    Spacer(modifier = Modifier.width(6.dp))
-    Text(
-      text = label,
-      style = MaterialTheme.typography.labelSmall,
-      fontWeight = FontWeight.Bold,
-      color = MaterialTheme.colorScheme.onSurface,
-    )
-    Spacer(modifier = Modifier.width(3.dp))
-    Icon(
-      imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-      contentDescription = null,
-      tint = NothingRed,
-      modifier = Modifier.size(12.dp),
-    )
   }
 }
 

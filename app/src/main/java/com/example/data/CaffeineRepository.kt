@@ -33,6 +33,7 @@ class CaffeineRepository private constructor(context: Context) {
     val themeMode = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.DARK
     val quickTileMode = QuickTileMode.fromId(prefs.getString(KEY_QUICK_TILE_MODE, null))
     val sessions = prefs.getInt(KEY_SESSIONS_COUNT, 0)
+    val capsuleEnabled = prefs.getBoolean(KEY_CAPSULE_ENABLED, true)
 
     val wasActive = prefs.getBoolean(KEY_IS_ACTIVE, false)
     val activeId = prefs.getString(KEY_ACTIVE_DURATION, null)
@@ -63,6 +64,7 @@ class CaffeineRepository private constructor(context: Context) {
       themeMode = themeMode,
       quickTileMode = quickTileMode,
       totalSessionsCompleted = sessions,
+      capsuleEnabled = capsuleEnabled,
     )
   }
 
@@ -203,6 +205,12 @@ class CaffeineRepository private constructor(context: Context) {
     _state.value = _state.value.copy(quickTileMode = mode)
   }
 
+  @Synchronized
+  fun setCapsuleEnabled(enabled: Boolean) {
+    prefs.edit().putBoolean(KEY_CAPSULE_ENABLED, enabled).apply()
+    _state.value = _state.value.copy(capsuleEnabled = enabled)
+  }
+
   fun readDeviceTelemetry(context: Context): DeviceTelemetry {
     val batteryIntent =
       context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -257,6 +265,7 @@ class CaffeineRepository private constructor(context: Context) {
     private const val KEY_THEME_MODE = "theme_mode"
     private const val KEY_QUICK_TILE_MODE = "quick_tile_mode"
     private const val KEY_SESSIONS_COUNT = "sessions_count"
+    private const val KEY_CAPSULE_ENABLED = "capsule_enabled"
 
     @Volatile private var instance: CaffeineRepository? = null
 

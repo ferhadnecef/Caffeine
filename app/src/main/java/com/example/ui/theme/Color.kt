@@ -16,5 +16,6 @@ val NothingBorderLight = Color(0xFFD4D4CF)
 val NothingInk = Color(0xFF0E0E10)
 val NothingMutedLight = Color(0xFF636368)
 
-val NothingRed = Color(0xFFD71921)
-val NothingRedSoft = Color(0x33D71921)
+// Honor / MagicOS style accent (blue) — replaces the original Nothing red.
+val NothingRed = Color(0xFF1667FF)
+val NothingRedSoft = Color(0x331667FF)

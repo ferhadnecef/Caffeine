@@ -129,6 +129,15 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
     CaffeineService.requestTileSync(appContext)
   }
 
+  fun onToggleCapsule(enabled: Boolean) {
+    repository.setCapsuleEnabled(enabled)
+    if (enabled && state.value.isActive) {
+      com.example.capsule.CapsuleOverlay.show(appContext)
+    } else if (!enabled) {
+      com.example.capsule.CapsuleOverlay.hide(appContext)
+    }
+  }
+
   fun refreshTelemetryAndWidgets() {
     _telemetry.value = repository.readDeviceTelemetry(appContext)
     _activeWidgetCount.value = readWidgetCount()

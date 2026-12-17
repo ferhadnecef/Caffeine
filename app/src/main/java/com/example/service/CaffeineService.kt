@@ -22,6 +22,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.example.MainActivity
 import com.example.R
+import com.example.capsule.CapsuleOverlay
 import com.example.data.CaffeineRepository
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
@@ -194,6 +195,7 @@ class CaffeineService : Service() {
   private fun stopCaffeineSession() {
     tickerJob?.cancel()
     tickerJob = null
+    CapsuleOverlay.hide(this)
     releaseScreenWakeLock()
     unregisterScreenOffReceiver()
     repository.deactivate()
@@ -206,6 +208,7 @@ class CaffeineService : Service() {
 
   private fun startTickerLoop() {
     tickerJob?.cancel()
+    CapsuleOverlay.show(this@CaffeineService)
     tickerJob =
       serviceScope.launch {
         var batteryCheckCounter = 0
@@ -234,6 +237,7 @@ class CaffeineService : Service() {
           if (!isInfinite && powerManager.isInteractive) {
             notificationManager.notify(NOTIFICATION_ID, buildNotification(current))
             CaffeineWidgetProvider.updateAllWidgets(this@CaffeineService)
+            CapsuleOverlay.update(this@CaffeineService)
           }
         }
       }
@@ -357,6 +361,7 @@ class CaffeineService : Service() {
 
   override fun onDestroy() {
     tickerJob?.cancel()
+    CapsuleOverlay.hide(this)
     releaseScreenWakeLock()
     unregisterScreenOffReceiver()
     isInForeground = false

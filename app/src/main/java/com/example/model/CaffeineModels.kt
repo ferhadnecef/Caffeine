@@ -95,6 +95,7 @@ data class CaffeineState(
   val themeMode: ThemeMode = ThemeMode.DARK,
   val quickTileMode: QuickTileMode = QuickTileMode.TOGGLE,
   val totalSessionsCompleted: Int = 0,
+  val capsuleEnabled: Boolean = true,
 ) {
   val progressFraction: Float
     get() {

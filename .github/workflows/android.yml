@@ -1,0 +1,78 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out repository
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+
+    - name: Set up Android SDK
+      uses: android-actions/setup-android@v3
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v4
+
+    - name: Generate signing keystore (first run only)
+      run: |
+        if [ ! -f my-upload-key.jks ]; then
+          keytool -genkeypair -v -keystore my-upload-key.jks -alias upload \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass caffeine123 -keypass caffeine123 \
+            -dname "CN=Caffeine,O=Caffeine,C=US"
+        fi
+
+    - name: Build release APK
+      env:
+        STORE_PASSWORD: caffeine123
+        KEY_PASSWORD: caffeine123
+      run: ./gradlew assembleRelease
+
+    - name: Persist keystore to repo (first run only)
+      run: |
+        if git ls-files --error-unmatch my-upload-key.jks >/dev/null 2>&1; then
+          echo "keystore already tracked"
+        else
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add my-upload-key.jks
+          git commit -m "chore: add signing keystore [skip ci]" && git push || true
+        fi
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: app-release.apk
+        path: app/build/outputs/apk/release/app-release.apk
+        retention-days: 10
+
+    - name: Publish GitHub Release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: v1.1.0-b${{ github.run_number }}
+        name: Caffeine v1.1.0 (build ${{ github.run_number }})
+        files: app/build/outputs/apk/release/app-release.apk
+        make_latest: true
+        generate_release_notes: true
+        body: |
+          ### Изменения в этой сборке
+          - Добавлена капсула «Magic Capsule»: при включении Caffeine вверху экрана появляется капсула с чашкой кофе слева и таймером справа.
+          - Интерфейс переведён на русский (уведомление, виджет, быстрая плитка).
+          - Акцентный цвет изменён на синий в стиле Honor/MagicOS.
+          - Убраны лишние карточки автора и ссылки на пожертвования.
+          - Настроена автоматическая сборка APK и публикация релизов.
