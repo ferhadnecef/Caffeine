@@ -22,4 +22,6 @@
     <string name="widget_next_cd">Увеличить длительность</string>
     <string name="capsule_title">Капсула (Magic Capsule)</string>
     <string name="capsule_subtitle">Показывать капсулу с чашкой кофе и таймером, пока Caffeine активен.</string>
+    <string name="tab_caffeine">CAFFEINE</string>
+    <string name="tab_widget">ВИДЖЕТ И СИСТЕМА</string>
 </resources>

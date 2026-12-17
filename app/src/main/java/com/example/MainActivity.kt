@@ -15,6 +15,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -49,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -61,9 +63,9 @@ import com.example.ui.screens.WidgetSetupScreen
 import com.example.ui.theme.CaffeineTheme
 import com.example.ui.theme.NothingRed
 
-private enum class CaffeineTab(val label: String) {
-  CAFFEINE("CAFFEINE"),
-  WIDGET("WIDGET & OS"),
+private enum class CaffeineTab(@StringRes val labelRes: Int) {
+  CAFFEINE(R.string.tab_caffeine),
+  WIDGET(R.string.tab_widget),
 }
 
 class MainActivity : ComponentActivity() {
@@ -201,10 +203,10 @@ private fun CaffeineAppShell(
                       } else {
                         if (selected) Icons.Filled.Widgets else Icons.Outlined.Widgets
                       },
-                    contentDescription = tab.label,
+                    contentDescription = stringResource(tab.labelRes),
                   )
                 },
-                label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
+                label = { Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall) },
                 colors =
                   NavigationRailItemDefaults.colors(
                     selectedIconColor = Color.White,
@@ -257,10 +259,10 @@ private fun CaffeineAppShell(
                       } else {
                         if (selected) Icons.Filled.Widgets else Icons.Outlined.Widgets
                       },
-                    contentDescription = tab.label,
+                    contentDescription = stringResource(tab.labelRes),
                   )
                 },
-                label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
+                label = { Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall) },
                 colors =
                   NavigationBarItemDefaults.colors(
                     selectedIconColor = Color.White,

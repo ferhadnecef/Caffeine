@@ -112,7 +112,7 @@ fun CaffeineHomeScreen(
       // Top Hardware Header Bar
       TopTelemetryHeader(
         isActive = state.isActive,
-        deviceLabel = if (telemetry.isNothingDevice) telemetry.deviceLabel.uppercase() else "PHONE (3) PROFILE",
+        deviceLabel = telemetry.deviceLabel.uppercase(),
         onOpenHelp = { showHelpDialog = true },
       )
 
@@ -172,56 +172,6 @@ fun CaffeineHomeScreen(
       TelemetryRow(state = state, telemetry = telemetry)
 
       Spacer(modifier = Modifier.height(14.dp))
-
-      DeveloperFooterLink()
-
-      Spacer(modifier = Modifier.height(12.dp))
-    }
-  }
-}
-
-@Composable
-private fun DeveloperFooterLink() {
-  val uriHandler = LocalUriHandler.current
-  Surface(
-    shape = CircleShape,
-    color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-    modifier =
-      Modifier
-        .minimumInteractiveComponentSize()
-        .clip(CircleShape)
-        .clickable {
-          try {
-            uriHandler.openUri("https://github.com/MrSIHAB")
-          } catch (_: Exception) {
-          }
-        }
-        .testTag("home_developer_github_link"),
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      Box(
-        modifier =
-          Modifier
-            .size(6.dp)
-            .clip(CircleShape)
-            .background(NothingRed)
-      )
-      Text(
-        text = "SHOAIB HOSSAIN · GITHUB.COM/MRSIHAB",
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      Icon(
-        imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-        contentDescription = "Open GitHub profile",
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(12.dp),
-      )
     }
   }
 }
@@ -249,7 +199,8 @@ private fun TopTelemetryHeader(
         Spacer(modifier = Modifier.width(8.dp))
         Text(
           text = "CAFFEINE",
-          style = MaterialTheme.typography.headlineSmall,
+          style = MaterialTheme.typography.headlineLarge,
+          fontWeight = FontWeight.Bold,
           color = MaterialTheme.colorScheme.onBackground,
         )
       }
@@ -326,17 +277,17 @@ private fun CaffeineHelpDialog(onDismiss: () -> Unit) {
       Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
           text =
-            "Caffeine keeps your Nothing Phone screen awake temporarily without changing your system Display Timeout setting.",
+            "Caffeine keeps your screen awake temporarily without changing your system Display Timeout setting.",
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurface,
         )
         HelpStepItem(
           title = "1. TAP CUP TO TOGGLE",
-          body = "Single-tap the Glyph Matrix cup, the 2×2 widget, or the Start/Stop pill to turn display heating ON or OFF.",
+          body = "Single-tap the coffee cup, the 2×2 widget, or the Start/Stop pill to turn the keep-awake mode ON or OFF.",
         )
         HelpStepItem(
-          title = "2. RED COFFEE LEVEL",
-          body = "Red coffee fills the cup when active and drains downward as your remaining time counts down.",
+          title = "2. COFFEE LEVEL",
+          body = "Coffee fills the cup when active and drains downward as your remaining time counts down.",
         )
         HelpStepItem(
           title = "3. SWIPE TO ADJUST TIME",

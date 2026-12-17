@@ -151,11 +151,12 @@ fun WidgetSetupScreen(
         Column {
           Text(
             text = "WIDGET & OS",
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
           )
           Text(
-            text = "NOTHING LAUNCHER 2×2 + QUICK SETTINGS",
+            text = "2×2 WIDGET + QUICK SETTINGS",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -281,7 +282,7 @@ fun WidgetSetupScreen(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-              text = "NOTHING OS QUICK SETTINGS TILE",
+              text = "QUICK SETTINGS TILE",
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurface,
             )
@@ -847,7 +848,7 @@ private fun NothingWidget2x2LiveMirror(
 
 private fun tryPinWidgetToHome(context: Context): String {
   if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-    return "Long-press your Nothing home screen, tap Widgets, and drag Caffeine Control onto your screen."
+    return "Long-press your home screen, tap Widgets, and drag Caffeine Control onto your screen."
   }
   val appWidgetManager = AppWidgetManager.getInstance(context)
   if (!appWidgetManager.isRequestPinAppWidgetSupported) {
