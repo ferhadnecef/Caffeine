@@ -57,9 +57,9 @@ object CaffeineTileDialog {
     val pillActiveBg = if (isDark) 0xFFF5F5F7.toInt() else 0xFF0B0B0D.toInt()
     val pillActiveText = if (isDark) 0xFF0B0B0D.toInt() else 0xFFF5F5F7.toInt()
 
-    val dotoFont = ResourcesCompat.getFont(context, R.font.doto) ?: Typeface.DEFAULT_BOLD
-    val monoFont = ResourcesCompat.getFont(context, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
-    val bodyFont = ResourcesCompat.getFont(context, R.font.space_grotesk) ?: Typeface.SANS_SERIF
+    val dotoFont = Typeface.DEFAULT_BOLD
+    val monoFont = Typeface.DEFAULT
+    val bodyFont = Typeface.DEFAULT
 
     fun dp(value: Int): Int =
       TypedValue.applyDimension(

@@ -42,6 +42,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -62,6 +64,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
@@ -70,12 +73,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
 import com.example.model.DeviceTelemetry
 import com.example.model.formatRemainingTime
 import com.example.model.formatSystemTimeout
-import com.example.ui.components.GlyphMatrixDial
 import com.example.ui.theme.NothingRed
 
 @Composable
@@ -88,6 +91,7 @@ fun CaffeineHomeScreen(
   onIncreaseDuration: () -> Unit,
   onDecreaseDuration: () -> Unit,
   onExtendFiveMinutes: () -> Unit,
+  onToggleCapsule: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
@@ -109,67 +113,27 @@ fun CaffeineHomeScreen(
       modifier = Modifier.widthIn(max = if (isWideLayout) 760.dp else 560.dp).fillMaxWidth(),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      // Top Hardware Header Bar
+      // Header
       TopTelemetryHeader(
         isActive = state.isActive,
-        deviceLabel = telemetry.deviceLabel.uppercase(),
         onOpenHelp = { showHelpDialog = true },
       )
 
       Spacer(modifier = Modifier.height(20.dp))
 
-      if (isWideLayout) {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(24.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            GlyphMatrixDial(
-              isActive = state.isActive,
-              isInfiniteMode = state.activeDuration == CaffeineDuration.INFINITE,
-              progressFraction = state.progressFraction,
-              onToggle = onToggleCaffeine,
-              onSwipeLeftIncrease = onIncreaseDuration,
-              onSwipeRightDecrease = onDecreaseDuration,
-            )
-          }
-          Column(
-            modifier = Modifier.weight(1f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-          ) {
-            ReadoutAndActions(
-              state = state,
-              onToggleCaffeine = onToggleCaffeine,
-              onSelectDuration = onSelectDuration,
-              onExtendFiveMinutes = onExtendFiveMinutes,
-            )
-          }
-        }
-      } else {
-        GlyphMatrixDial(
-          isActive = state.isActive,
-          isInfiniteMode = state.activeDuration == CaffeineDuration.INFINITE,
-          progressFraction = state.progressFraction,
-          onToggle = onToggleCaffeine,
-          onSwipeLeftIncrease = onIncreaseDuration,
-          onSwipeRightDecrease = onDecreaseDuration,
-        )
-
-        Spacer(modifier = Modifier.height(18.dp))
-
-        ReadoutAndActions(
-          state = state,
-          onToggleCaffeine = onToggleCaffeine,
-          onSelectDuration = onSelectDuration,
-          onExtendFiveMinutes = onExtendFiveMinutes,
-        )
-      }
+      ReadoutAndActions(
+        state = state,
+        onToggleCaffeine = onToggleCaffeine,
+        onSelectDuration = onSelectDuration,
+        onExtendFiveMinutes = onExtendFiveMinutes,
+      )
 
       Spacer(modifier = Modifier.height(22.dp))
 
-      // Live Device Telemetry Strip
-      TelemetryRow(state = state, telemetry = telemetry)
+      MagicCapsuleCard(
+        enabled = state.capsuleEnabled,
+        onToggle = onToggleCapsule,
+      )
 
       Spacer(modifier = Modifier.height(14.dp))
     }
@@ -177,9 +141,50 @@ fun CaffeineHomeScreen(
 }
 
 @Composable
+private fun MagicCapsuleCard(
+  enabled: Boolean,
+  onToggle: (Boolean) -> Unit,
+) {
+  Surface(
+    shape = RoundedCornerShape(20.dp),
+    color = MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Row(
+      modifier = Modifier.padding(16.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+        Text(
+          text = stringResource(R.string.capsule_title),
+          style = MaterialTheme.typography.titleMedium,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+          text = stringResource(R.string.capsule_subtitle),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      Switch(
+        checked = enabled,
+        onCheckedChange = onToggle,
+        modifier = Modifier.testTag("capsule_switch"),
+        colors =
+          SwitchDefaults.colors(
+            checkedThumbColor = Color.White,
+            checkedTrackColor = NothingRed,
+          ),
+      )
+    }
+  }
+}
+
+@Composable
 private fun TopTelemetryHeader(
   isActive: Boolean,
-  deviceLabel: String,
   onOpenHelp: () -> Unit,
 ) {
   Row(
@@ -204,12 +209,6 @@ private fun TopTelemetryHeader(
           color = MaterialTheme.colorScheme.onBackground,
         )
       }
-      Spacer(modifier = Modifier.height(2.dp))
-      Text(
-        text = deviceLabel,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
     }
 
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

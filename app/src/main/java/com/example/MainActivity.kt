@@ -324,6 +324,7 @@ private fun TabContent(
         onIncreaseDuration = viewModel::onIncreaseDuration,
         onDecreaseDuration = viewModel::onDecreaseDuration,
         onExtendFiveMinutes = viewModel::onExtendFiveMinutes,
+        onToggleCapsule = onToggleCapsule,
       )
 
     CaffeineTab.WIDGET ->
@@ -341,7 +342,6 @@ private fun TabContent(
         onSelectLowBatteryGuard = viewModel::onSelectLowBatteryGuard,
         onSelectQuickTileMode = viewModel::onSelectQuickTileMode,
         onRequestNotificationPermission = onRequestNotificationIfNeeded,
-        onToggleCapsule = onToggleCapsule,
         onRefreshWidgets = viewModel::refreshTelemetryAndWidgets,
       )
   }

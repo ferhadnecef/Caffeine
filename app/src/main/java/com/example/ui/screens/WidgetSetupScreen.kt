@@ -88,7 +88,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -121,7 +120,6 @@ fun WidgetSetupScreen(
   onSelectLowBatteryGuard: (Int) -> Unit,
   onSelectQuickTileMode: (QuickTileMode) -> Unit,
   onRequestNotificationPermission: () -> Unit,
-  onToggleCapsule: (Boolean) -> Unit,
   onRefreshWidgets: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -199,27 +197,17 @@ fun WidgetSetupScreen(
               modifier = Modifier.size(16.dp),
             )
             Text(
-              text = "INTERACTIVE 2×2 COFFEE WIDGET",
+              text = "2×2 HOME SCREEN WIDGET",
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
 
-          Spacer(modifier = Modifier.height(14.dp))
-
-          // True 2x2 Square Coffee Cup Widget with Swipe Left (+Time), Swipe Right (-Time), Tap (ON/OFF)
-          NothingWidget2x2LiveMirror(
-            state = state,
-            onToggle = onToggleCaffeine,
-            onSwipeLeftIncrease = onIncreaseDuration,
-            onSwipeRightDecrease = onDecreaseDuration,
-          )
-
           Spacer(modifier = Modifier.height(12.dp))
 
           Text(
-            text = "TAP CUP TO TOGGLE · SWIPE LEFT/RIGHT OR TAP ‹ › TO ADJUST TIME",
-            style = MaterialTheme.typography.labelSmall,
+            text = "A simple 2×2 widget that toggles Caffeine and shows the remaining time.",
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
           )
@@ -472,35 +460,6 @@ fun WidgetSetupScreen(
               checked = state.autoStopOnScreenOff,
               onCheckedChange = onToggleAutoStopScreenOff,
               modifier = Modifier.testTag("auto_stop_switch"),
-              colors =
-                SwitchDefaults.colors(
-                  checkedThumbColor = Color.White,
-                  checkedTrackColor = NothingRed,
-                ),
-            )
-          }
-
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-          ) {
-            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-              Text(
-                text = stringResource(R.string.capsule_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-              )
-              Text(
-                text = stringResource(R.string.capsule_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-            Switch(
-              checked = state.capsuleEnabled,
-              onCheckedChange = onToggleCapsule,
-              modifier = Modifier.testTag("capsule_switch"),
               colors =
                 SwitchDefaults.colors(
                   checkedThumbColor = Color.White,

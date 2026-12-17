@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.JetBrainsMonoFontFamily
+import androidx.compose.ui.text.font.FontFamily
 import com.example.ui.theme.NothingRed
 
 private enum class CupCellType {
@@ -178,7 +178,7 @@ fun CoffeeCupFillIcon(
     ) {
       Text(
         text = timerText,
-        fontFamily = JetBrainsMonoFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
         fontSize =
           when {

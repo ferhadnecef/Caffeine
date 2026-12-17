@@ -33,7 +33,7 @@ class CaffeineRepository private constructor(context: Context) {
     val themeMode = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.DARK
     val quickTileMode = QuickTileMode.fromId(prefs.getString(KEY_QUICK_TILE_MODE, null))
     val sessions = prefs.getInt(KEY_SESSIONS_COUNT, 0)
-    val capsuleEnabled = prefs.getBoolean(KEY_CAPSULE_ENABLED, true)
+    val capsuleEnabled = prefs.getBoolean(KEY_CAPSULE_ENABLED, false)
 
     val wasActive = prefs.getBoolean(KEY_IS_ACTIVE, false)
     val activeId = prefs.getString(KEY_ACTIVE_DURATION, null)
