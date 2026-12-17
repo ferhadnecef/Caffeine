@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Caffeine</string>
     <string name="widget_name">Caffeine Control</string>
-    <string name="widget_description">Keep your Nothing screen awake with 15m, 30m, 45m, 1h, or Infinite presets.</string>
+    <string name="widget_description">Keep your screen awake with 15m, 30m, 45m, 1h, or Infinite presets.</string>
     <string name="tile_label">Caffeine</string>
     <string name="notification_channel_name">Caffeine Wake Lock</string>
     <string name="notification_channel_description">Displays active keep-screen-awake countdown and quick controls.</string>
@@ -23,4 +23,15 @@
     <string name="capsule_subtitle">Show a floating coffee + timer capsule while Caffeine is active.</string>
     <string name="tab_caffeine">CAFFEINE</string>
     <string name="tab_widget">WIDGET &amp; OS</string>
+    <string name="licenses_button">LICENSES</string>
+    <string name="licenses_title">Licenses</string>
+    <string name="licenses_subtitle">Open-source licenses</string>
+    <string name="licenses_app_title">App license</string>
+    <string name="licenses_app_desc">GNU General Public License v3.0</string>
+    <string name="licenses_original_title">Original project</string>
+    <string name="licenses_original_desc">Caffeine by Shoaib Hossain (MIT)</string>
+    <string name="licenses_third_party_title">Third-party libraries</string>
+    <string name="licenses_third_party_desc">AndroidX, Jetpack Compose, Kotlin, kotlinx.coroutines — Apache-2.0</string>
+    <string name="licenses_view">View full text</string>
+    <string name="back">Back</string>
 </resources>

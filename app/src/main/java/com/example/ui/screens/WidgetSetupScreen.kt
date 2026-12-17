@@ -121,6 +121,7 @@ fun WidgetSetupScreen(
   onSelectQuickTileMode: (QuickTileMode) -> Unit,
   onRequestNotificationPermission: () -> Unit,
   onRefreshWidgets: () -> Unit,
+  onOpenLicenses: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
@@ -507,6 +508,48 @@ fun WidgetSetupScreen(
                 }
               }
             }
+          }
+        }
+      }
+
+      // Licenses
+      Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+              imageVector = Icons.Outlined.Code,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.onSurface,
+              modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+              text = "OPEN SOURCE",
+              style = MaterialTheme.typography.labelMedium,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+          }
+          Text(
+            text = "Caffeine is free and open source under GPL-3.0. Original project by Shoaib Hossain (MIT).",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          OutlinedButton(
+            onClick = onOpenLicenses,
+            shape = CircleShape,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier.fillMaxWidth().height(48.dp).testTag("licenses_button"),
+          ) {
+            Text(
+              text = context.getString(R.string.licenses_button),
+              style = MaterialTheme.typography.labelMedium,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
           }
         }
       }

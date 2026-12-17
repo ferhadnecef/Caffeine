@@ -24,4 +24,15 @@
     <string name="capsule_subtitle">Показывать капсулу с чашкой кофе и таймером, пока Caffeine активен.</string>
     <string name="tab_caffeine">CAFFEINE</string>
     <string name="tab_widget">ВИДЖЕТ И СИСТЕМА</string>
+    <string name="licenses_button">ЛИЦЕНЗИИ</string>
+    <string name="licenses_title">Лицензии</string>
+    <string name="licenses_subtitle">Открытые лицензии</string>
+    <string name="licenses_app_title">Лицензия приложения</string>
+    <string name="licenses_app_desc">GNU General Public License v3.0</string>
+    <string name="licenses_original_title">Оригинальный проект</string>
+    <string name="licenses_original_desc">Caffeine © Shoaib Hossain (MIT)</string>
+    <string name="licenses_third_party_title">Сторонние библиотеки</string>
+    <string name="licenses_third_party_desc">AndroidX, Jetpack Compose, Kotlin, kotlinx.coroutines — Apache-2.0</string>
+    <string name="licenses_view">Показать полный текст</string>
+    <string name="back">Назад</string>
 </resources>
