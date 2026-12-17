@@ -28,6 +28,7 @@ import com.example.R
 import com.example.data.CaffeineRepository
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
+import com.example.model.formatRemainingTime
 import com.example.tile.CaffeineTileService
 import com.example.ui.util.NothingHaptics
 import com.example.widget.CaffeineWidgetProvider
@@ -332,6 +333,12 @@ class CaffeineService : Service() {
   private fun buildNotification(state: CaffeineState): Notification {
     val activeDuration = state.activeDuration ?: state.selectedDuration
     val isInfinite = activeDuration == CaffeineDuration.INFINITE
+    val contentText =
+      if (isInfinite) {
+        getString(R.string.notification_text_infinite)
+      } else {
+        "${formatRemainingTime(state.remainingMs)} · ${activeDuration.label}"
+      }
 
     val builder =
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -343,15 +350,14 @@ class CaffeineService : Service() {
 
     builder
       .setSmallIcon(R.drawable.ic_caffeine_tile)
-      .setContentTitle(getString(R.string.app_name))
+      .setContentTitle(getString(R.string.notification_title_active))
+      .setContentText(contentText)
       .setContentIntent(contentPendingIntent)
       .setOngoing(true)
       .setOnlyAlertOnce(true)
       .setCategory(Notification.CATEGORY_STOPWATCH)
       .setVisibility(Notification.VISIBILITY_PUBLIC)
       .setColor(0xFF1667FF.toInt())
-
-    getCapsuleBadgeBitmap()?.let { builder.setLargeIcon(it) }
 
     if (!isInfinite) {
       builder.setUsesChronometer(true).setWhen(System.currentTimeMillis() + (state.remainingMs ?: 0L))
@@ -360,22 +366,25 @@ class CaffeineService : Service() {
       }
     }
 
-    builder.addAction(
-      Notification.Action.Builder(
-        Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
-        getString(R.string.notification_action_stop),
-        stopPendingIntent,
-      ).build()
-    )
+    getCapsuleBadgeBitmap()?.let { builder.setLargeIcon(it) }
+
+    val actionIcon = Icon.createWithResource(this, R.drawable.ic_caffeine_tile)
     if (!isInfinite) {
       builder.addAction(
         Notification.Action.Builder(
-          Icon.createWithResource(this, R.drawable.ic_caffeine_tile),
+          actionIcon,
           getString(R.string.notification_action_extend),
           extendPendingIntent,
         ).build()
       )
     }
+    builder.addAction(
+      Notification.Action.Builder(
+        actionIcon,
+        getString(R.string.notification_action_stop),
+        stopPendingIntent,
+      ).build()
+    )
 
     if (Build.VERSION.SDK_INT >= 36) {
       val chip = if (isInfinite) "∞" else formatChipText(state)
