@@ -8,8 +8,8 @@
     <string name="notification_channel_description">Показывает обратный отсчёт активного режима и быстрые кнопки.</string>
     <string name="notification_title_active">CAFFEINE // АКТИВНО</string>
     <string name="notification_text_infinite">Экран не гаснет (бесконечно)</string>
-    <string name="notification_action_extend">+5 МИН</string>
-    <string name="notification_action_stop">СТОП</string>
+    <string name="notification_action_extend">+5 мин</string>
+    <string name="notification_action_stop">Стоп</string>
     <string name="preset_15m_short">15 мин</string>
     <string name="preset_30m_short">30 мин</string>
     <string name="preset_45m_short">45 мин</string>

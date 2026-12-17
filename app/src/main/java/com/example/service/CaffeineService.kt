@@ -13,6 +13,10 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -323,6 +327,8 @@ class CaffeineService : Service() {
     }
   }
 
+  private var cachedBadge: Bitmap? = null
+
   private fun buildNotification(state: CaffeineState): Notification {
     val activeDuration = state.activeDuration ?: state.selectedDuration
     val isInfinite = activeDuration == CaffeineDuration.INFINITE
@@ -345,11 +351,30 @@ class CaffeineService : Service() {
       .setVisibility(Notification.VISIBILITY_PUBLIC)
       .setColor(0xFF1667FF.toInt())
 
+    getCapsuleBadgeBitmap()?.let { builder.setLargeIcon(it) }
+
     if (!isInfinite) {
       builder.setUsesChronometer(true).setWhen(System.currentTimeMillis() + (state.remainingMs ?: 0L))
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
         builder.setChronometerCountDown(true)
       }
+    }
+
+    builder.addAction(
+      Notification.Action.Builder(
+        Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
+        getString(R.string.notification_action_stop),
+        stopPendingIntent,
+      ).build()
+    )
+    if (!isInfinite) {
+      builder.addAction(
+        Notification.Action.Builder(
+          Icon.createWithResource(this, R.drawable.ic_caffeine_tile),
+          getString(R.string.notification_action_extend),
+          extendPendingIntent,
+        ).build()
+      )
     }
 
     if (Build.VERSION.SDK_INT >= 36) {
@@ -380,7 +405,35 @@ class CaffeineService : Service() {
     if (activeDuration == CaffeineDuration.INFINITE) return "∞"
     val remMs = state.remainingMs ?: 0L
     val minutes = ((remMs + 59_999L) / 60_000L).coerceAtLeast(1)
-    return "${minutes}m"
+    return "${minutes}м"
+  }
+
+  private fun getCapsuleBadgeBitmap(): Bitmap? {
+    cachedBadge?.let { if (!it.isRecycled) return it }
+    return try {
+      val size = 144
+      val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+      val canvas = Canvas(bmp)
+      val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1C1C20.toInt() }
+      canvas.drawCircle(size / 2f, size / 2f, size / 2f, bg)
+      val ring =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+          style = Paint.Style.STROKE
+          strokeWidth = 3f
+          color = 0x2EFFFFFF
+        }
+      canvas.drawCircle(size / 2f, size / 2f, size / 2f - 1.5f, ring)
+      getDrawable(R.drawable.ic_caffeine_tile)?.mutate()?.let { dr ->
+        dr.setTint(0xFFF2F2F7.toInt())
+        val pad = (size * 0.30f).toInt()
+        dr.setBounds(pad, pad, size - pad, size - pad)
+        dr.draw(canvas)
+      }
+      cachedBadge = bmp
+      bmp
+    } catch (_: Exception) {
+      null
+    }
   }
 
   override fun onDestroy() {
