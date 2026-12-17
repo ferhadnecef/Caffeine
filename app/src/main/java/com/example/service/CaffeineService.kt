@@ -13,16 +13,18 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.service.quicksettings.TileService
-import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.example.MainActivity
 import com.example.R
-import com.example.capsule.CapsuleOverlay
 import com.example.data.CaffeineRepository
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
@@ -195,7 +197,6 @@ class CaffeineService : Service() {
   private fun stopCaffeineSession() {
     tickerJob?.cancel()
     tickerJob = null
-    CapsuleOverlay.hide(this)
     releaseScreenWakeLock()
     unregisterScreenOffReceiver()
     repository.deactivate()
@@ -208,7 +209,6 @@ class CaffeineService : Service() {
 
   private fun startTickerLoop() {
     tickerJob?.cancel()
-    CapsuleOverlay.show(this@CaffeineService)
     tickerJob =
       serviceScope.launch {
         var batteryCheckCounter = 0
@@ -237,7 +237,6 @@ class CaffeineService : Service() {
           if (!isInfinite && powerManager.isInteractive) {
             notificationManager.notify(NOTIFICATION_ID, buildNotification(current))
             CaffeineWidgetProvider.updateAllWidgets(this@CaffeineService)
-            CapsuleOverlay.update(this@CaffeineService)
           }
         }
       }
@@ -329,39 +328,125 @@ class CaffeineService : Service() {
     }
   }
 
+  private var cachedBadge: Bitmap? = null
+
   private fun buildNotification(state: CaffeineState): Notification {
     val activeDuration = state.activeDuration ?: state.selectedDuration
+    val isInfinite = activeDuration == CaffeineDuration.INFINITE
     val contentText =
-      if (activeDuration == CaffeineDuration.INFINITE) {
+      if (isInfinite) {
         getString(R.string.notification_text_infinite)
       } else {
-        "${formatRemainingTime(state.remainingMs)} remaining (${activeDuration.label})"
+        "${formatRemainingTime(state.remainingMs)} · ${activeDuration.label}"
       }
 
     val builder =
-      NotificationCompat.Builder(this, CHANNEL_ID)
-        .setSmallIcon(R.drawable.ic_caffeine_tile)
-        .setContentTitle(getString(R.string.notification_title_active))
-        .setContentText(contentText)
-        .setContentIntent(contentPendingIntent)
-        .setOngoing(true)
-        .setOnlyAlertOnce(true)
-        .setSilent(true)
-        .setPriority(NotificationCompat.PRIORITY_LOW)
-        .setCategory(NotificationCompat.CATEGORY_SERVICE)
-        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Notification.Builder(this, CHANNEL_ID)
+      } else {
+        @Suppress("DEPRECATION")
+        Notification.Builder(this)
+      }
 
-    if (activeDuration != CaffeineDuration.INFINITE) {
-      builder.addAction(0, getString(R.string.notification_action_extend), extendPendingIntent)
+    builder
+      .setSmallIcon(R.drawable.ic_caffeine_tile)
+      .setContentTitle(getString(R.string.notification_title_active))
+      .setContentText(contentText)
+      .setContentIntent(contentPendingIntent)
+      .setOngoing(true)
+      .setOnlyAlertOnce(true)
+      .setCategory(Notification.CATEGORY_STOPWATCH)
+      .setVisibility(Notification.VISIBILITY_PUBLIC)
+      .setColor(0xFF1667FF.toInt())
+
+    if (!isInfinite) {
+      builder.setUsesChronometer(true).setWhen(System.currentTimeMillis() + (state.remainingMs ?: 0L))
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        builder.setChronometerCountDown(true)
+      }
     }
 
-    builder.addAction(0, getString(R.string.notification_action_stop), stopPendingIntent)
-    return builder.build()
+    getCapsuleBadgeBitmap()?.let { builder.setLargeIcon(it) }
+
+    val actionIcon = Icon.createWithResource(this, R.drawable.ic_caffeine_tile)
+    if (!isInfinite) {
+      builder.addAction(
+        Notification.Action.Builder(
+          actionIcon,
+          getString(R.string.notification_action_extend),
+          extendPendingIntent,
+        ).build()
+      )
+    }
+    builder.addAction(
+      Notification.Action.Builder(
+        actionIcon,
+        getString(R.string.notification_action_stop),
+        stopPendingIntent,
+      ).build()
+    )
+
+    if (Build.VERSION.SDK_INT >= 36) {
+      val chip = if (isInfinite) "∞" else formatChipText(state)
+      try {
+        Notification.Builder::class.java
+          .getMethod("setRequestPromotedOngoing", java.lang.Boolean.TYPE)
+          .invoke(builder, true)
+      } catch (_: Exception) {
+      }
+      try {
+        Notification.Builder::class.java
+          .getMethod("setShortCriticalText", CharSequence::class.java)
+          .invoke(builder, chip)
+      } catch (_: Exception) {
+      }
+    }
+
+    val notification = builder.build()
+    if (Build.VERSION.SDK_INT >= 36) {
+      notification.flags = notification.flags or 0x20000000
+    }
+    return notification
+  }
+
+  private fun formatChipText(state: CaffeineState): String {
+    val activeDuration = state.activeDuration ?: state.selectedDuration
+    if (activeDuration == CaffeineDuration.INFINITE) return "∞"
+    val remMs = state.remainingMs ?: 0L
+    val minutes = ((remMs + 59_999L) / 60_000L).coerceAtLeast(1)
+    return "${minutes}m"
+  }
+
+  private fun getCapsuleBadgeBitmap(): Bitmap? {
+    cachedBadge?.let { if (!it.isRecycled) return it }
+    return try {
+      val size = 144
+      val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+      val canvas = Canvas(bmp)
+      val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1C1C20.toInt() }
+      canvas.drawCircle(size / 2f, size / 2f, size / 2f, bg)
+      val ring =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+          style = Paint.Style.STROKE
+          strokeWidth = 3f
+          color = 0x2EFFFFFF
+        }
+      canvas.drawCircle(size / 2f, size / 2f, size / 2f - 1.5f, ring)
+      getDrawable(R.drawable.ic_caffeine_tile)?.mutate()?.let { dr ->
+        dr.setTint(0xFFF2F2F7.toInt())
+        val pad = (size * 0.30f).toInt()
+        dr.setBounds(pad, pad, size - pad, size - pad)
+        dr.draw(canvas)
+      }
+      cachedBadge = bmp
+      bmp
+    } catch (_: Exception) {
+      null
+    }
   }
 
   override fun onDestroy() {
     tickerJob?.cancel()
-    CapsuleOverlay.hide(this)
     releaseScreenWakeLock()
     unregisterScreenOffReceiver()
     isInForeground = false

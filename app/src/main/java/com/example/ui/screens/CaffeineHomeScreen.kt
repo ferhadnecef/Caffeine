@@ -42,8 +42,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -64,7 +62,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
@@ -73,7 +70,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
 import com.example.model.DeviceTelemetry
@@ -91,7 +87,6 @@ fun CaffeineHomeScreen(
   onIncreaseDuration: () -> Unit,
   onDecreaseDuration: () -> Unit,
   onExtendFiveMinutes: () -> Unit,
-  onToggleCapsule: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
@@ -126,57 +121,6 @@ fun CaffeineHomeScreen(
         onToggleCaffeine = onToggleCaffeine,
         onSelectDuration = onSelectDuration,
         onExtendFiveMinutes = onExtendFiveMinutes,
-      )
-
-      Spacer(modifier = Modifier.height(22.dp))
-
-      MagicCapsuleCard(
-        enabled = state.capsuleEnabled,
-        onToggle = onToggleCapsule,
-      )
-
-      Spacer(modifier = Modifier.height(14.dp))
-    }
-  }
-}
-
-@Composable
-private fun MagicCapsuleCard(
-  enabled: Boolean,
-  onToggle: (Boolean) -> Unit,
-) {
-  Surface(
-    shape = RoundedCornerShape(20.dp),
-    color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Row(
-      modifier = Modifier.padding(16.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-      Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-        Text(
-          text = stringResource(R.string.capsule_title),
-          style = MaterialTheme.typography.titleMedium,
-          color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-          text = stringResource(R.string.capsule_subtitle),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      Switch(
-        checked = enabled,
-        onCheckedChange = onToggle,
-        modifier = Modifier.testTag("capsule_switch"),
-        colors =
-          SwitchDefaults.colors(
-            checkedThumbColor = Color.White,
-            checkedTrackColor = NothingRed,
-          ),
       )
     }
   }
