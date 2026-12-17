@@ -13,10 +13,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -28,7 +24,6 @@ import com.example.R
 import com.example.data.CaffeineRepository
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
-import com.example.model.formatRemainingTime
 import com.example.tile.CaffeineTileService
 import com.example.ui.util.NothingHaptics
 import com.example.widget.CaffeineWidgetProvider
@@ -328,17 +323,9 @@ class CaffeineService : Service() {
     }
   }
 
-  private var cachedBadge: Bitmap? = null
-
   private fun buildNotification(state: CaffeineState): Notification {
     val activeDuration = state.activeDuration ?: state.selectedDuration
     val isInfinite = activeDuration == CaffeineDuration.INFINITE
-    val contentText =
-      if (isInfinite) {
-        getString(R.string.notification_text_infinite)
-      } else {
-        "${formatRemainingTime(state.remainingMs)} · ${activeDuration.label}"
-      }
 
     val builder =
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -350,8 +337,7 @@ class CaffeineService : Service() {
 
     builder
       .setSmallIcon(R.drawable.ic_caffeine_tile)
-      .setContentTitle(getString(R.string.notification_title_active))
-      .setContentText(contentText)
+      .setContentTitle(getString(R.string.app_name))
       .setContentIntent(contentPendingIntent)
       .setOngoing(true)
       .setOnlyAlertOnce(true)
@@ -365,26 +351,6 @@ class CaffeineService : Service() {
         builder.setChronometerCountDown(true)
       }
     }
-
-    getCapsuleBadgeBitmap()?.let { builder.setLargeIcon(it) }
-
-    val actionIcon = Icon.createWithResource(this, R.drawable.ic_caffeine_tile)
-    if (!isInfinite) {
-      builder.addAction(
-        Notification.Action.Builder(
-          actionIcon,
-          getString(R.string.notification_action_extend),
-          extendPendingIntent,
-        ).build()
-      )
-    }
-    builder.addAction(
-      Notification.Action.Builder(
-        actionIcon,
-        getString(R.string.notification_action_stop),
-        stopPendingIntent,
-      ).build()
-    )
 
     if (Build.VERSION.SDK_INT >= 36) {
       val chip = if (isInfinite) "∞" else formatChipText(state)
@@ -415,34 +381,6 @@ class CaffeineService : Service() {
     val remMs = state.remainingMs ?: 0L
     val minutes = ((remMs + 59_999L) / 60_000L).coerceAtLeast(1)
     return "${minutes}m"
-  }
-
-  private fun getCapsuleBadgeBitmap(): Bitmap? {
-    cachedBadge?.let { if (!it.isRecycled) return it }
-    return try {
-      val size = 144
-      val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-      val canvas = Canvas(bmp)
-      val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1C1C20.toInt() }
-      canvas.drawCircle(size / 2f, size / 2f, size / 2f, bg)
-      val ring =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-          style = Paint.Style.STROKE
-          strokeWidth = 3f
-          color = 0x2EFFFFFF
-        }
-      canvas.drawCircle(size / 2f, size / 2f, size / 2f - 1.5f, ring)
-      getDrawable(R.drawable.ic_caffeine_tile)?.mutate()?.let { dr ->
-        dr.setTint(0xFFF2F2F7.toInt())
-        val pad = (size * 0.30f).toInt()
-        dr.setBounds(pad, pad, size - pad, size - pad)
-        dr.draw(canvas)
-      }
-      cachedBadge = bmp
-      bmp
-    } catch (_: Exception) {
-      null
-    }
   }
 
   override fun onDestroy() {
