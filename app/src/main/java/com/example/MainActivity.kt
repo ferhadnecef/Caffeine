@@ -344,6 +344,7 @@ private fun TabContent(
         onIncreaseDuration = viewModel::onIncreaseDuration,
         onDecreaseDuration = viewModel::onDecreaseDuration,
         onExtendFiveMinutes = viewModel::onExtendFiveMinutes,
+        onOpenAbout = onOpenAbout,
       )
 
     CaffeineTab.WIDGET ->
@@ -363,7 +364,6 @@ private fun TabContent(
         onRequestNotificationPermission = onRequestNotificationIfNeeded,
         onRefreshWidgets = viewModel::refreshTelemetryAndWidgets,
         onOpenLicenses = onOpenLicenses,
-        onOpenAbout = onOpenAbout,
       )
   }
 }

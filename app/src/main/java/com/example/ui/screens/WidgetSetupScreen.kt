@@ -58,6 +58,7 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -68,6 +69,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -76,6 +78,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -125,13 +128,17 @@ fun WidgetSetupScreen(
   onRequestNotificationPermission: () -> Unit,
   onRefreshWidgets: () -> Unit,
   onOpenLicenses: () -> Unit,
-  onOpenAbout: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
   val scrollState = rememberScrollState()
   var pinFeedback by remember { mutableStateOf<String?>(null) }
   var tileFeedback by remember { mutableStateOf<String?>(null) }
+  var showHelpDialog by rememberSaveable { mutableStateOf(false) }
+
+  if (showHelpDialog) {
+    CaffeineHelpDialog(onDismiss = { showHelpDialog = false })
+  }
 
   Column(
     modifier =
@@ -166,16 +173,16 @@ fun WidgetSetupScreen(
         }
 
         IconButton(
-          onClick = onOpenAbout,
+          onClick = { showHelpDialog = true },
           modifier =
             Modifier
               .minimumInteractiveComponentSize()
               .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-              .testTag("about_button"),
+              .testTag("help_button"),
         ) {
           Icon(
             imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
-            contentDescription = stringResource(R.string.about_title),
+            contentDescription = stringResource(R.string.help_title),
             tint = MaterialTheme.colorScheme.onSurface,
           )
         }
@@ -901,5 +908,91 @@ private fun tryPinWidgetToHome(context: Context): String {
     context.getString(R.string.pin_feedback_prompt_sent)
   } else {
     context.getString(R.string.pin_feedback_manual)
+  }
+}
+
+
+@Composable
+private fun CaffeineHelpDialog(onDismiss: () -> Unit) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    containerColor = MaterialTheme.colorScheme.surface,
+    titleContentColor = MaterialTheme.colorScheme.onSurface,
+    textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    shape = RoundedCornerShape(24.dp),
+    title = {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+          modifier =
+            Modifier
+              .size(8.dp)
+              .clip(CircleShape)
+              .background(NothingRed)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+          text = stringResource(R.string.help_title),
+          style = MaterialTheme.typography.headlineSmall,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+      }
+    },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+          text = stringResource(R.string.help_intro),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        HelpStepItem(
+          title = stringResource(R.string.help_step1_title),
+          body = stringResource(R.string.help_step1_body),
+        )
+        HelpStepItem(
+          title = stringResource(R.string.help_step2_title),
+          body = stringResource(R.string.help_step2_body),
+        )
+        HelpStepItem(
+          title = stringResource(R.string.help_step3_title),
+          body = stringResource(R.string.help_step3_body),
+        )
+        HelpStepItem(
+          title = stringResource(R.string.help_step4_title),
+          body = stringResource(R.string.help_step4_body),
+        )
+        HelpStepItem(
+          title = stringResource(R.string.help_step5_title),
+          body = stringResource(R.string.help_step5_body),
+        )
+      }
+    },
+    confirmButton = {
+      TextButton(
+        onClick = onDismiss,
+        modifier = Modifier.minimumInteractiveComponentSize().testTag("help_close_button"),
+      ) {
+        Text(
+          text = stringResource(R.string.help_close),
+          style = MaterialTheme.typography.labelLarge,
+          color = NothingRed,
+        )
+      }
+    },
+  )
+}
+
+@Composable
+private fun HelpStepItem(title: String, body: String) {
+  Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Text(
+      text = title,
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
+    Text(
+      text = body,
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
   }
 }

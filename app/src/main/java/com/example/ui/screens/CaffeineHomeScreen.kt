@@ -1,8 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -26,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BatteryChargingFull
@@ -87,6 +85,7 @@ fun CaffeineHomeScreen(
   onIncreaseDuration: () -> Unit,
   onDecreaseDuration: () -> Unit,
   onExtendFiveMinutes: () -> Unit,
+  onOpenAbout: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
@@ -107,6 +106,7 @@ fun CaffeineHomeScreen(
       TopTelemetryHeader(
         state = state,
         onToggleCaffeine = onToggleCaffeine,
+        onOpenAbout = onOpenAbout,
       )
 
       Spacer(modifier = Modifier.height(20.dp))
@@ -125,6 +125,7 @@ fun CaffeineHomeScreen(
 private fun TopTelemetryHeader(
   state: CaffeineState,
   onToggleCaffeine: () -> Unit,
+  onOpenAbout: () -> Unit,
 ) {
   val isActive = state.isActive
   val haptic = LocalHapticFeedback.current
@@ -151,34 +152,41 @@ private fun TopTelemetryHeader(
       )
     }
 
-    Surface(
-      shape = CircleShape,
-      color = if (isActive) NothingRed.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface,
-      border =
-        BorderStroke(
-          width = 1.dp,
-          color = if (isActive) NothingRed.copy(alpha = 0.55f) else MaterialTheme.colorScheme.outline,
-        ),
-      modifier =
-        Modifier
-          .height(48.dp)
-          .minimumInteractiveComponentSize()
-          .clip(CircleShape)
-          .clickable {
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            onToggleCaffeine()
-          }
-          .testTag("status_button"),
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Box(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        contentAlignment = Alignment.Center,
+        modifier =
+          Modifier
+            .size(48.dp)
+            .minimumInteractiveComponentSize()
+            .clip(CircleShape)
+            .background(if (isActive) NothingRed else MaterialTheme.colorScheme.surface)
+            .border(
+              width = 1.dp,
+              color = if (isActive) NothingRed else MaterialTheme.colorScheme.outline,
+              shape = CircleShape,
+            )
+            .clickable {
+              haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+              onToggleCaffeine()
+            }
+            .testTag("status_button"),
+      )
+
+      IconButton(
+        onClick = onOpenAbout,
+        modifier =
+          Modifier
+            .minimumInteractiveComponentSize()
+            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+            .testTag("about_button"),
       ) {
-        Text(
-          text = stringResource(if (isActive) R.string.status_awake else R.string.status_standby),
-          style = MaterialTheme.typography.labelMedium,
-          fontWeight = FontWeight.Bold,
-          color = if (isActive) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant,
+        Icon(
+          imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
+          contentDescription = stringResource(R.string.about_title),
+          tint = MaterialTheme.colorScheme.onSurface,
         )
       }
     }
@@ -204,8 +212,8 @@ private fun ReadoutAndActions(
 
   val activeDuration = state.activeDuration
   val activeDurationLabel =
-    if (activeDuration != null) stringResource(activeDuration.labelRes).uppercase() else ""
-  val selectedDurationLabel = stringResource(state.selectedDuration.labelRes).uppercase()
+    if (activeDuration != null) stringResource(activeDuration.labelRes) else ""
+  val selectedDurationLabel = stringResource(state.selectedDuration.labelRes)
   val subtitleText =
     when {
       state.isActive && activeDuration == CaffeineDuration.INFINITE ->
@@ -327,7 +335,7 @@ private fun ReadoutAndActions(
           } else {
             stringResource(
               R.string.action_start_caffeine,
-              stringResource(state.selectedDuration.shortLabelRes).uppercase(),
+              stringResource(state.selectedDuration.shortLabelRes),
             )
           },
         style = MaterialTheme.typography.labelLarge,
@@ -337,17 +345,17 @@ private fun ReadoutAndActions(
       )
     }
 
-    AnimatedVisibility(
-      visible = state.isActive && state.activeDuration != CaffeineDuration.INFINITE,
-      enter = fadeIn(),
-      exit = fadeOut(),
-    ) {
+    if (state.isActive && state.activeDuration != CaffeineDuration.INFINITE) {
       OutlinedButton(
         onClick = {
           haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
           onExtendFiveMinutes()
         },
-        modifier = Modifier.height(54.dp).testTag("extend_five_min_button"),
+        modifier =
+          Modifier
+            .weight(1f)
+            .height(54.dp)
+            .testTag("extend_five_min_button"),
         shape = CircleShape,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -381,13 +389,6 @@ private fun PresetSelectorRow(
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(modifier = Modifier.padding(12.dp)) {
-      Text(
-        text = stringResource(R.string.duration_presets_title),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
-      )
-
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
