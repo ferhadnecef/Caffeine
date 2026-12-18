@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BatteryChargingFull
@@ -34,7 +33,6 @@ import androidx.compose.material.icons.outlined.BatteryStd
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -43,7 +41,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
@@ -59,9 +56,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
@@ -70,6 +69,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
 import com.example.model.DeviceTelemetry
@@ -90,11 +90,6 @@ fun CaffeineHomeScreen(
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
-  var showHelpDialog by rememberSaveable { mutableStateOf(false) }
-
-  if (showHelpDialog) {
-    CaffeineHelpDialog(onDismiss = { showHelpDialog = false })
-  }
 
   Column(
     modifier =
@@ -110,8 +105,8 @@ fun CaffeineHomeScreen(
     ) {
       // Header
       TopTelemetryHeader(
-        isActive = state.isActive,
-        onOpenHelp = { showHelpDialog = true },
+        state = state,
+        onToggleCaffeine = onToggleCaffeine,
       )
 
       Spacer(modifier = Modifier.height(20.dp))
@@ -128,152 +123,65 @@ fun CaffeineHomeScreen(
 
 @Composable
 private fun TopTelemetryHeader(
-  isActive: Boolean,
-  onOpenHelp: () -> Unit,
+  state: CaffeineState,
+  onToggleCaffeine: () -> Unit,
 ) {
+  val isActive = state.isActive
+  val haptic = LocalHapticFeedback.current
+
   Row(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Column {
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-          modifier =
-            Modifier
-              .size(8.dp)
-              .clip(CircleShape)
-              .background(if (isActive) NothingRed else MaterialTheme.colorScheme.outline)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-          text = "CAFFEINE",
-          style = MaterialTheme.typography.headlineLarge,
-          fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onBackground,
-        )
-      }
-    }
-
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      Surface(
-        shape = CircleShape,
-        color = if (isActive) NothingRed.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface,
-        border =
-          BorderStroke(
-            width = 1.dp,
-            color = if (isActive) NothingRed.copy(alpha = 0.55f) else MaterialTheme.colorScheme.outline,
-          ),
-      ) {
-        Text(
-          text = if (isActive) "AWAKE" else "STANDBY",
-          style = MaterialTheme.typography.labelMedium,
-          color = if (isActive) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-        )
-      }
-
-      IconButton(
-        onClick = onOpenHelp,
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Box(
         modifier =
           Modifier
-            .minimumInteractiveComponentSize()
-            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-            .testTag("help_button"),
+            .size(8.dp)
+            .clip(CircleShape)
+            .background(if (isActive) NothingRed else MaterialTheme.colorScheme.outline)
+      )
+      Spacer(modifier = Modifier.width(8.dp))
+      Text(
+        text = stringResource(R.string.widget_title),
+        style = MaterialTheme.typography.headlineLarge,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onBackground,
+      )
+    }
+
+    Surface(
+      shape = CircleShape,
+      color = if (isActive) NothingRed.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface,
+      border =
+        BorderStroke(
+          width = 1.dp,
+          color = if (isActive) NothingRed.copy(alpha = 0.55f) else MaterialTheme.colorScheme.outline,
+        ),
+      modifier =
+        Modifier
+          .height(48.dp)
+          .minimumInteractiveComponentSize()
+          .clip(CircleShape)
+          .clickable {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            onToggleCaffeine()
+          }
+          .testTag("status_button"),
+    ) {
+      Box(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
       ) {
-        Icon(
-          imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
-          contentDescription = "How Caffeine works",
-          tint = MaterialTheme.colorScheme.onSurface,
+        Text(
+          text = stringResource(if (isActive) R.string.status_awake else R.string.status_standby),
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.Bold,
+          color = if (isActive) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     }
-  }
-}
-
-@Composable
-private fun CaffeineHelpDialog(onDismiss: () -> Unit) {
-  AlertDialog(
-    onDismissRequest = onDismiss,
-    containerColor = MaterialTheme.colorScheme.surface,
-    titleContentColor = MaterialTheme.colorScheme.onSurface,
-    textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    shape = RoundedCornerShape(24.dp),
-    title = {
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-          modifier =
-            Modifier
-              .size(8.dp)
-              .clip(CircleShape)
-              .background(NothingRed)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-          text = "HOW CAFFEINE WORKS",
-          style = MaterialTheme.typography.headlineSmall,
-          color = MaterialTheme.colorScheme.onSurface,
-        )
-      }
-    },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-          text =
-            "Caffeine keeps your screen awake temporarily without changing your system Display Timeout setting.",
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurface,
-        )
-        HelpStepItem(
-          title = "1. TAP CUP TO TOGGLE",
-          body = "Single-tap the coffee cup, the 2×2 widget, or the Start/Stop pill to turn the keep-awake mode ON or OFF.",
-        )
-        HelpStepItem(
-          title = "2. COFFEE LEVEL",
-          body = "Coffee fills the cup when active and drains downward as your remaining time counts down.",
-        )
-        HelpStepItem(
-          title = "3. SWIPE TO ADJUST TIME",
-          body = "Swipe left to increase time (15m → 30m → 45m → 1h → ∞) or swipe right to decrease it, or tap any preset pill.",
-        )
-        HelpStepItem(
-          title = "4. WIDGET & QUICK TILE",
-          body = "Pin the 2×2 widget or add the Quick Settings tile in Widget & OS: single-tap toggles Caffeine ON/OFF and long-press opens the duration dialog.",
-        )
-        HelpStepItem(
-          title = "5. AUTO SAFEGUARDS",
-          body = "Caffeine stops automatically if you lock the screen with the power key or if battery drops below your guard limit.",
-        )
-      }
-    },
-    confirmButton = {
-      TextButton(
-        onClick = onDismiss,
-        modifier = Modifier.minimumInteractiveComponentSize().testTag("help_close_button"),
-      ) {
-        Text(
-          text = "GOT IT",
-          style = MaterialTheme.typography.labelLarge,
-          color = NothingRed,
-        )
-      }
-    },
-  )
-}
-
-@Composable
-private fun HelpStepItem(title: String, body: String) {
-  Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-    Text(
-      text = title,
-      style = MaterialTheme.typography.labelSmall,
-      color = MaterialTheme.colorScheme.onSurface,
-    )
-    Text(
-      text = body,
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
   }
 }
 
@@ -294,14 +202,18 @@ private fun ReadoutAndActions(
       else formatRemainingTime(state.selectedDuration.durationMillis)
     }
 
+  val activeDuration = state.activeDuration
+  val activeDurationLabel =
+    if (activeDuration != null) stringResource(activeDuration.labelRes).uppercase() else ""
+  val selectedDurationLabel = stringResource(state.selectedDuration.labelRes).uppercase()
   val subtitleText =
     when {
-      state.isActive && state.activeDuration == CaffeineDuration.INFINITE ->
-        "INFINITE KEEP-AWAKE ACTIVE"
+      state.isActive && activeDuration == CaffeineDuration.INFINITE ->
+        stringResource(R.string.home_subtitle_infinite)
       state.isActive ->
-        "SCREEN LOCKED AWAKE · ${state.activeDuration?.label?.uppercase()}"
+        stringResource(R.string.home_subtitle_active, activeDurationLabel)
       else ->
-        "READY · ${state.selectedDuration.label.uppercase()}"
+        stringResource(R.string.home_subtitle_ready, selectedDurationLabel)
     }
 
   val readoutColor =
@@ -410,8 +322,14 @@ private fun ReadoutAndActions(
       Spacer(modifier = Modifier.width(8.dp))
       Text(
         text =
-          if (state.isActive) "STOP CAFFEINE"
-          else "START ${state.selectedDuration.shortLabel.uppercase()}",
+          if (state.isActive) {
+            stringResource(R.string.action_stop_caffeine)
+          } else {
+            stringResource(
+              R.string.action_start_caffeine,
+              stringResource(state.selectedDuration.shortLabelRes).uppercase(),
+            )
+          },
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
@@ -441,7 +359,7 @@ private fun ReadoutAndActions(
         )
         Spacer(modifier = Modifier.width(4.dp))
         Text(
-          text = "5M",
+          text = stringResource(R.string.action_extend_5m),
           style = MaterialTheme.typography.labelLarge,
         )
       }
@@ -464,7 +382,7 @@ private fun PresetSelectorRow(
   ) {
     Column(modifier = Modifier.padding(12.dp)) {
       Text(
-        text = "DURATION PRESETS",
+        text = stringResource(R.string.duration_presets_title),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
@@ -519,7 +437,7 @@ private fun PresetSelectorRow(
             contentAlignment = Alignment.Center,
           ) {
             Text(
-              text = preset.shortLabel,
+              text = stringResource(preset.shortLabelRes),
               style =
                 if (preset == CaffeineDuration.INFINITE) {
                   MaterialTheme.typography.titleLarge
@@ -542,6 +460,7 @@ private fun TelemetryRow(
   state: CaffeineState,
   telemetry: DeviceTelemetry,
 ) {
+  val context = LocalContext.current
   Row(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -549,30 +468,42 @@ private fun TelemetryRow(
     TelemetryCard(
       modifier = Modifier.weight(1f),
       icon = if (telemetry.isCharging) Icons.Outlined.BatteryChargingFull else Icons.Outlined.BatteryStd,
-      label = "BATTERY",
+      label = stringResource(R.string.telemetry_battery),
       value = "${telemetry.batteryPercent}%",
       subValue =
-        if (telemetry.isCharging) "CHARGING"
-        else if (state.lowBatteryGuardPercent > 0) "GUARD ${state.lowBatteryGuardPercent}%"
-        else "GUARD OFF",
+        if (telemetry.isCharging) {
+          stringResource(R.string.telemetry_battery_charging)
+        } else if (state.lowBatteryGuardPercent > 0) {
+          stringResource(R.string.telemetry_battery_guard, state.lowBatteryGuardPercent)
+        } else {
+          stringResource(R.string.telemetry_battery_guard_off)
+        },
       highlightRed = !telemetry.isCharging && telemetry.batteryPercent <= 20,
     )
 
     TelemetryCard(
       modifier = Modifier.weight(1f),
       icon = Icons.Outlined.Timer,
-      label = "SYS TIMEOUT",
-      value = formatSystemTimeout(telemetry.systemTimeoutSeconds),
-      subValue = if (state.isActive) "OVERRIDDEN" else "DEFAULT",
+      label = stringResource(R.string.telemetry_sys_timeout),
+      value = formatSystemTimeout(context, telemetry.systemTimeoutSeconds),
+      subValue =
+        stringResource(
+          if (state.isActive) R.string.telemetry_sys_overridden
+          else R.string.telemetry_sys_default
+        ),
       highlightRed = state.isActive,
     )
 
     TelemetryCard(
       modifier = Modifier.weight(1f),
       icon = Icons.Outlined.Bolt,
-      label = "SESSIONS",
+      label = stringResource(R.string.telemetry_sessions),
       value = state.totalSessionsCompleted.toString(),
-      subValue = if (state.autoStopOnScreenOff) "LOCK STOP" else "MANUAL",
+      subValue =
+        stringResource(
+          if (state.autoStopOnScreenOff) R.string.telemetry_sessions_lock_stop
+          else R.string.telemetry_sessions_manual
+        ),
       highlightRed = false,
     )
   }

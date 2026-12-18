@@ -1,21 +1,44 @@
 package com.example.model
 
+import android.content.Context
+import androidx.annotation.StringRes
+import com.example.R
 enum class CaffeineDuration(
   val id: String,
-  val label: String,
-  val shortLabel: String,
+  @StringRes val labelRes: Int,
+  @StringRes val shortLabelRes: Int,
   val durationMillis: Long?,
 ) {
-  FIFTEEN_MIN(id = "15m", label = "15 Minutes", shortLabel = "15m", durationMillis = 15 * 60 * 1000L),
-  THIRTY_MIN(id = "30m", label = "30 Minutes", shortLabel = "30m", durationMillis = 30 * 60 * 1000L),
+  FIFTEEN_MIN(
+    id = "15m",
+    labelRes = R.string.duration_15m_label,
+    shortLabelRes = R.string.preset_15m_short,
+    durationMillis = 15 * 60 * 1000L,
+  ),
+  THIRTY_MIN(
+    id = "30m",
+    labelRes = R.string.duration_30m_label,
+    shortLabelRes = R.string.preset_30m_short,
+    durationMillis = 30 * 60 * 1000L,
+  ),
   FORTY_FIVE_MIN(
     id = "45m",
-    label = "45 Minutes",
-    shortLabel = "45m",
+    labelRes = R.string.duration_45m_label,
+    shortLabelRes = R.string.preset_45m_short,
     durationMillis = 45 * 60 * 1000L,
   ),
-  ONE_HOUR(id = "1h", label = "1 Hour", shortLabel = "1h", durationMillis = 60 * 60 * 1000L),
-  INFINITE(id = "inf", label = "Infinite", shortLabel = "∞", durationMillis = null);
+  ONE_HOUR(
+    id = "1h",
+    labelRes = R.string.duration_1h_label,
+    shortLabelRes = R.string.preset_1h_short,
+    durationMillis = 60 * 60 * 1000L,
+  ),
+  INFINITE(
+    id = "inf",
+    labelRes = R.string.duration_infinite_label,
+    shortLabelRes = R.string.preset_inf_short,
+    durationMillis = null,
+  );
 
   fun increaseDuration(): CaffeineDuration =
     when (this) {
@@ -52,23 +75,23 @@ enum class CaffeineDuration(
 
 enum class QuickTileMode(
   val id: String,
-  val shortLabel: String,
-  val description: String,
+  @StringRes val shortLabelRes: Int,
+  @StringRes val descriptionRes: Int,
 ) {
   TOGGLE(
     id = "toggle",
-    shortLabel = "TOGGLE",
-    description = "Single tap turns Caffeine ON/OFF · Long-press opens time dialog",
+    shortLabelRes = R.string.quick_tile_mode_toggle_short,
+    descriptionRes = R.string.quick_tile_mode_toggle_desc,
   ),
   CYCLE_1X1(
     id = "cycle_1x1",
-    shortLabel = "1×1 CYCLE",
-    description = "Tap cycles 15m → 30m → 45m → 1h → ∞ → Off · Long-press opens dialog",
+    shortLabelRes = R.string.quick_tile_mode_cycle_short,
+    descriptionRes = R.string.quick_tile_mode_cycle_desc,
   ),
   DIALOG_2X1(
     id = "dialog_2x1",
-    shortLabel = "DIALOG",
-    description = "Tap or long-press opens time picker & ON/OFF dialog",
+    shortLabelRes = R.string.quick_tile_mode_dialog_short,
+    descriptionRes = R.string.quick_tile_mode_dialog_desc,
   );
 
   companion object {
@@ -77,10 +100,10 @@ enum class QuickTileMode(
   }
 }
 
-enum class ThemeMode(val label: String) {
-  DARK("OLED Dark"),
-  LIGHT("Nothing Light"),
-  SYSTEM("System"),
+enum class ThemeMode {
+  DARK,
+  LIGHT,
+  SYSTEM,
 }
 
 data class CaffeineState(
@@ -128,13 +151,17 @@ fun formatRemainingTime(millis: Long?): String {
   }
 }
 
-fun formatSystemTimeout(seconds: Int): String {
-  if (seconds <= 0) return "Unknown"
+fun formatSystemTimeout(context: Context, seconds: Int): String {
+  if (seconds <= 0) return context.getString(R.string.timeout_unknown)
   return if (seconds >= 60) {
     val mins = seconds / 60
     val rem = seconds % 60
-    if (rem == 0) "${mins}m" else "${mins}m ${rem}s"
+    if (rem == 0) {
+      context.getString(R.string.timeout_minutes, mins)
+    } else {
+      context.getString(R.string.timeout_minutes_seconds, mins, rem)
+    }
   } else {
-    "${seconds}s"
+    context.getString(R.string.timeout_seconds, seconds)
   }
 }

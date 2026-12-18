@@ -128,7 +128,7 @@ object CaffeineTileDialog {
 
     val subtitleView =
       TextView(themedContext).apply {
-        text = "SELECT DURATION TO KEEP SCREEN AWAKE"
+        text = context.getString(R.string.tile_dialog_subtitle)
         typeface = monoFont
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
         letterSpacing = 0.06f
@@ -153,7 +153,7 @@ object CaffeineTileDialog {
     CaffeineDuration.entries.forEachIndexed { index, duration ->
       val pill =
         TextView(themedContext).apply {
-          text = duration.shortLabel
+          text = context.getString(duration.shortLabelRes)
           typeface = monoFont
           setTextSize(
             TypedValue.COMPLEX_UNIT_SP,
@@ -161,7 +161,11 @@ object CaffeineTileDialog {
           )
           gravity = Gravity.CENTER
           minHeight = dp(48)
-          contentDescription = "Set Caffeine to ${duration.label}"
+          contentDescription =
+            context.getString(
+              R.string.tile_set_duration_cd,
+              context.getString(duration.labelRes),
+            )
           isClickable = true
           isFocusable = true
           layoutParams =
@@ -196,14 +200,14 @@ object CaffeineTileDialog {
 
     val extendButton =
       TextView(themedContext).apply {
-        text = "+5M"
+        text = context.getString(R.string.tile_extend_button)
         typeface = monoFont
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         setTextColor(textPrimary)
         gravity = Gravity.CENTER
         minHeight = dp(48)
         background = roundedBg(bgSubtle, borderColor, dp(1), 24)
-        contentDescription = "Extend Caffeine by 5 minutes"
+        contentDescription = context.getString(R.string.tile_extend_cd)
         layoutParams = LinearLayout.LayoutParams(dp(76), dp(48)).apply { marginEnd = dp(8) }
         setOnClickListener { view ->
           NothingHaptics.performSwipeDetent(view, hitBoundary = false)
@@ -251,13 +255,19 @@ object CaffeineTileDialog {
       if (state.isActive) {
         val activeDur = state.activeDuration ?: state.selectedDuration
         val label =
-          if (activeDur == CaffeineDuration.INFINITE) "ACTIVE · ∞"
-          else "ACTIVE · ${formatRemainingTime(state.remainingMs)}"
+          if (activeDur == CaffeineDuration.INFINITE) {
+            context.getString(R.string.tile_status_active_infinite)
+          } else {
+            context.getString(
+              R.string.tile_status_active,
+              formatRemainingTime(state.remainingMs),
+            )
+          }
         statusChip.text = label
         statusChip.setTextColor(Color.WHITE)
         statusChip.background = roundedBg(NOTHING_RED, Color.TRANSPARENT, 0, 16)
       } else {
-        statusChip.text = "STANDBY"
+        statusChip.text = context.getString(R.string.status_standby)
         statusChip.setTextColor(textSecondary)
         statusChip.background = roundedBg(bgSubtle, borderColor, dp(1), 16)
       }
@@ -286,15 +296,20 @@ object CaffeineTileDialog {
       extendButton.visibility = if (showExtend) android.view.View.VISIBLE else android.view.View.GONE
 
       if (state.isActive) {
-        toggleButton.text = "TURN OFF CAFFEINE"
+        toggleButton.text = context.getString(R.string.tile_turn_off)
         toggleButton.setTextColor(textPrimary)
         toggleButton.background = roundedBg(bgSubtle, borderColor, dp(1), 24)
-        toggleButton.contentDescription = "Turn off Caffeine"
+        toggleButton.contentDescription = context.getString(R.string.tile_turn_off_cd)
       } else {
-        toggleButton.text = "TURN ON · ${state.selectedDuration.shortLabel}"
+        val shortLabel = context.getString(state.selectedDuration.shortLabelRes)
+        toggleButton.text = context.getString(R.string.tile_turn_on, shortLabel)
         toggleButton.setTextColor(Color.WHITE)
         toggleButton.background = roundedBg(NOTHING_RED, Color.TRANSPARENT, 0, 24)
-        toggleButton.contentDescription = "Turn on Caffeine for ${state.selectedDuration.label}"
+        toggleButton.contentDescription =
+          context.getString(
+            R.string.tile_turn_on_cd,
+            context.getString(state.selectedDuration.labelRes),
+          )
       }
     }
 

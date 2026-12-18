@@ -337,7 +337,11 @@ class CaffeineService : Service() {
       if (isInfinite) {
         getString(R.string.notification_text_infinite)
       } else {
-        "${formatRemainingTime(state.remainingMs)} · ${activeDuration.label}"
+        getString(
+          R.string.notification_text_active,
+          formatRemainingTime(state.remainingMs),
+          getString(activeDuration.labelRes),
+        )
       }
 
     val builder =
@@ -414,7 +418,7 @@ class CaffeineService : Service() {
     if (activeDuration == CaffeineDuration.INFINITE) return "∞"
     val remMs = state.remainingMs ?: 0L
     val minutes = ((remMs + 59_999L) / 60_000L).coerceAtLeast(1)
-    return "${minutes}м"
+    return getString(R.string.notification_chip_minutes, minutes)
   }
 
   private fun getCapsuleBadgeBitmap(): Bitmap? {

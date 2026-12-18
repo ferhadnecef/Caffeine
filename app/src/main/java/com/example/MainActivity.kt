@@ -56,6 +56,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.CaffeineViewModel
+import com.example.ui.screens.AboutScreen
 import com.example.ui.screens.CaffeineHomeScreen
 import com.example.ui.screens.LicensesScreen
 import com.example.ui.screens.WidgetSetupScreen
@@ -131,6 +132,7 @@ private fun CaffeineAppShell(
 ) {
   val context = LocalContext.current
   var currentTab by rememberSaveable { mutableStateOf(CaffeineTab.CAFFEINE) }
+  var showAbout by rememberSaveable { mutableStateOf(false) }
   var showLicenses by rememberSaveable { mutableStateOf(false) }
   var hasNotificationPermission by rememberSaveable {
     mutableStateOf(
@@ -155,9 +157,10 @@ private fun CaffeineAppShell(
     }
   }
 
-  // Handle back gesture: close licenses first, then secondary tab cleanly
+  // Handle back gesture: licenses -> about -> secondary tab
   BackHandler(enabled = showLicenses) { showLicenses = false }
-  BackHandler(enabled = !showLicenses && currentTab != CaffeineTab.CAFFEINE) {
+  BackHandler(enabled = !showLicenses && showAbout) { showAbout = false }
+  BackHandler(enabled = !showLicenses && !showAbout && currentTab != CaffeineTab.CAFFEINE) {
     currentTab = CaffeineTab.CAFFEINE
   }
 
@@ -169,6 +172,21 @@ private fun CaffeineAppShell(
     ) { innerPadding ->
       LicensesScreen(
         onBack = { showLicenses = false },
+        modifier = Modifier.fillMaxSize().padding(innerPadding),
+      )
+    }
+    return
+  }
+
+  if (showAbout) {
+    Scaffold(
+      modifier = Modifier.fillMaxSize(),
+      containerColor = MaterialTheme.colorScheme.background,
+      contentWindowInsets = WindowInsets.safeDrawing,
+    ) { innerPadding ->
+      AboutScreen(
+        onBack = { showAbout = false },
+        onOpenLicenses = { showLicenses = true },
         modifier = Modifier.fillMaxSize().padding(innerPadding),
       )
     }
@@ -230,6 +248,7 @@ private fun CaffeineAppShell(
               viewModel = viewModel,
               onRequestNotificationIfNeeded = requestNotifIfNeeded,
               onOpenLicenses = { showLicenses = true },
+              onOpenAbout = { showAbout = true },
             )
           }
         }
@@ -287,6 +306,7 @@ private fun CaffeineAppShell(
             viewModel = viewModel,
             onRequestNotificationIfNeeded = requestNotifIfNeeded,
             onOpenLicenses = { showLicenses = true },
+            onOpenAbout = { showAbout = true },
           )
         }
       }
@@ -305,6 +325,7 @@ private fun TabContent(
   viewModel: CaffeineViewModel,
   onRequestNotificationIfNeeded: () -> Unit,
   onOpenLicenses: () -> Unit,
+  onOpenAbout: () -> Unit,
 ) {
   when (currentTab) {
     CaffeineTab.CAFFEINE ->
@@ -342,6 +363,7 @@ private fun TabContent(
         onRequestNotificationPermission = onRequestNotificationIfNeeded,
         onRefreshWidgets = viewModel::refreshTelemetryAndWidgets,
         onOpenLicenses = onOpenLicenses,
+        onOpenAbout = onOpenAbout,
       )
   }
 }

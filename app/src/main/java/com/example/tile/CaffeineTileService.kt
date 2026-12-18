@@ -121,7 +121,7 @@ class CaffeineTileService : TileService() {
       tile.state = Tile.STATE_ACTIVE
       statusText =
         if (state.activeDuration == CaffeineDuration.INFINITE) {
-          "Infinite (∞)"
+          getString(R.string.tile_status_infinite)
         } else {
           formatRemainingTime(state.remainingMs)
         }
@@ -129,9 +129,13 @@ class CaffeineTileService : TileService() {
       tile.state = Tile.STATE_INACTIVE
       statusText =
         when (state.quickTileMode) {
-          QuickTileMode.DIALOG_2X1 -> "Off · Tap to set"
-          QuickTileMode.CYCLE_1X1 -> "Off"
-          QuickTileMode.TOGGLE -> "Off · ${state.selectedDuration.shortLabel}"
+          QuickTileMode.DIALOG_2X1 -> getString(R.string.tile_status_off_tap)
+          QuickTileMode.CYCLE_1X1 -> getString(R.string.tile_status_off)
+          QuickTileMode.TOGGLE ->
+            getString(
+              R.string.tile_status_off_duration,
+              getString(state.selectedDuration.shortLabelRes),
+            )
         }
     }
 
@@ -141,7 +145,7 @@ class CaffeineTileService : TileService() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
       tile.stateDescription = statusText
     }
-    tile.contentDescription = "$baseLabel, $statusText"
+    tile.contentDescription = getString(R.string.tile_content_desc, baseLabel, statusText)
     tile.updateTile()
   }
 

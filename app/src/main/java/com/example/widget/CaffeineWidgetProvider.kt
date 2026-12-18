@@ -71,7 +71,7 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
       val isInfiniteMode = shownDuration == CaffeineDuration.INFINITE
       val timerInsideCup =
         when {
-          !state.isActive -> shownDuration.shortLabel
+          !state.isActive -> context.getString(shownDuration.shortLabelRes)
           isInfiniteMode -> "∞"
           else -> formatRemainingTime(state.remainingMs)
         }
@@ -115,7 +115,7 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
 
       val timerInsideCup =
         when {
-          !isActive -> shownDuration.shortLabel
+          !isActive -> context.getString(shownDuration.shortLabelRes)
           shownDuration == CaffeineDuration.INFINITE -> "∞"
           else -> formatRemainingTime(state.remainingMs)
         }

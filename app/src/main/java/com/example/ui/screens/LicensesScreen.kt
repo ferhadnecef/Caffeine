@@ -227,5 +227,5 @@ private fun readAsset(context: Context, path: String): String =
   try {
     context.assets.open(path).bufferedReader().use { it.readText() }
   } catch (e: Exception) {
-    "Unable to load license text."
+    context.getString(R.string.licenses_load_error)
   }

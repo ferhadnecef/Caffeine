@@ -46,6 +46,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -60,6 +61,7 @@ import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -88,6 +90,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -122,6 +125,7 @@ fun WidgetSetupScreen(
   onRequestNotificationPermission: () -> Unit,
   onRefreshWidgets: () -> Unit,
   onOpenLicenses: () -> Unit,
+  onOpenAbout: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
@@ -144,33 +148,35 @@ fun WidgetSetupScreen(
       // Header
       Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
           Text(
-            text = "WIDGET & OS",
+            text = stringResource(R.string.tab_widget),
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
           )
           Text(
-            text = "2×2 WIDGET + QUICK SETTINGS",
+            text = stringResource(R.string.widget_header_subtitle),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
 
-        Surface(
-          shape = CircleShape,
-          color = MaterialTheme.colorScheme.surface,
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        IconButton(
+          onClick = onOpenAbout,
+          modifier =
+            Modifier
+              .minimumInteractiveComponentSize()
+              .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+              .testTag("about_button"),
         ) {
-          Text(
-            text = if (activeWidgetCount > 0) "$activeWidgetCount PINNED" else "2×2 WIDGET",
-            style = MaterialTheme.typography.labelMedium,
-            color = if (activeWidgetCount > 0) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+          Icon(
+            imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
+            contentDescription = stringResource(R.string.about_title),
+            tint = MaterialTheme.colorScheme.onSurface,
           )
         }
       }
@@ -198,16 +204,36 @@ fun WidgetSetupScreen(
               modifier = Modifier.size(16.dp),
             )
             Text(
-              text = "2×2 HOME SCREEN WIDGET",
+              text = stringResource(R.string.widget_preview_title),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.weight(1f),
+              maxLines = 1,
             )
+            Surface(
+              shape = CircleShape,
+              color = MaterialTheme.colorScheme.surfaceVariant,
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) {
+              Text(
+                text =
+                  if (activeWidgetCount > 0) {
+                    stringResource(R.string.widget_pinned_count, activeWidgetCount)
+                  } else {
+                    stringResource(R.string.widget_badge_2x2)
+                  },
+                style = MaterialTheme.typography.labelSmall,
+                color = if (activeWidgetCount > 0) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                maxLines = 1,
+              )
+            }
           }
 
           Spacer(modifier = Modifier.height(12.dp))
 
           Text(
-            text = "A simple 2×2 widget that toggles Caffeine and shows the remaining time.",
+            text = stringResource(R.string.widget_preview_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -235,7 +261,7 @@ fun WidgetSetupScreen(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-              text = "PIN 2×2 WIDGET TO HOME",
+              text = stringResource(R.string.widget_pin_button),
               style = MaterialTheme.typography.labelLarge,
               fontWeight = FontWeight.Bold,
             )
@@ -271,14 +297,14 @@ fun WidgetSetupScreen(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-              text = "QUICK SETTINGS TILE",
+              text = stringResource(R.string.quick_tile_title),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurface,
             )
           }
 
           Text(
-            text = "TILE TAP BEHAVIOR",
+            text = stringResource(R.string.quick_tile_behavior_title),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -312,7 +338,7 @@ fun WidgetSetupScreen(
                 contentAlignment = Alignment.Center,
               ) {
                 Text(
-                  text = mode.shortLabel,
+                  text = stringResource(mode.shortLabelRes),
                   style = MaterialTheme.typography.labelSmall,
                   fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                   color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
@@ -325,14 +351,13 @@ fun WidgetSetupScreen(
           }
 
           Text(
-            text = state.quickTileMode.description,
+            text = stringResource(state.quickTileMode.descriptionRes),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
           )
 
           Text(
-            text =
-              "By default, a single tap turns Caffeine ON/OFF and a long-press opens the duration dialog. You can switch single-tap behavior above anytime.",
+            text = stringResource(R.string.quick_tile_note),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -342,7 +367,7 @@ fun WidgetSetupScreen(
               onClick = {
                 val sbm = context.getSystemService(StatusBarManager::class.java)
                 if (sbm == null) {
-                  tileFeedback = "Open Quick Settings → Edit and drag Caffeine into your grid."
+                  tileFeedback = context.getString(R.string.tile_feedback_manual)
                   return@OutlinedButton
                 }
                 sbm.requestAddTileService(
@@ -354,11 +379,11 @@ fun WidgetSetupScreen(
                   tileFeedback =
                     when (resultCode) {
                       StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ->
-                        "Caffeine tile added to Quick Settings."
+                        context.getString(R.string.tile_feedback_added)
                       StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED ->
-                        "Caffeine tile is already in Quick Settings."
+                        context.getString(R.string.tile_feedback_already)
                       else ->
-                        "Open Quick Settings → Edit and drag Caffeine into your grid."
+                        context.getString(R.string.tile_feedback_manual)
                     }
                 }
               },
@@ -367,7 +392,7 @@ fun WidgetSetupScreen(
               modifier = Modifier.fillMaxWidth().height(48.dp).testTag("add_qs_tile_button"),
             ) {
               Text(
-                text = "ADD TILE TO QUICK SETTINGS",
+                text = stringResource(R.string.quick_tile_add),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
               )
@@ -404,12 +429,12 @@ fun WidgetSetupScreen(
             )
             Column(modifier = Modifier.weight(1f)) {
               Text(
-                text = "LIVE STATUS NOTIFICATION",
+                text = stringResource(R.string.notif_banner_title),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Text(
-                text = "Allow notifications to view remaining countdown & quick +5m/Stop controls in the shade.",
+                text = stringResource(R.string.notif_banner_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -420,7 +445,11 @@ fun WidgetSetupScreen(
               border = BorderStroke(1.dp, NothingRed),
               modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
-              Text("ALLOW", style = MaterialTheme.typography.labelMedium, color = NothingRed)
+              Text(
+                stringResource(R.string.allow),
+                style = MaterialTheme.typography.labelMedium,
+                color = NothingRed,
+              )
             }
           }
         }
@@ -435,7 +464,7 @@ fun WidgetSetupScreen(
       ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
           Text(
-            text = "HARDWARE SAFEGUARDS",
+            text = stringResource(R.string.safeguards_title),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -447,12 +476,12 @@ fun WidgetSetupScreen(
           ) {
             Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
               Text(
-                text = "Auto-stop when screen locks",
+                text = stringResource(R.string.auto_stop_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Text(
-                text = "Releases wake lock automatically if you press the power key.",
+                text = stringResource(R.string.auto_stop_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -471,7 +500,7 @@ fun WidgetSetupScreen(
 
           Column {
             Text(
-              text = "Low-battery safeguard (unplugged)",
+              text = stringResource(R.string.battery_guard_title),
               style = MaterialTheme.typography.titleMedium,
               color = MaterialTheme.colorScheme.onSurface,
             )
@@ -480,7 +509,8 @@ fun WidgetSetupScreen(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-              listOf(0 to "OFF", 10 to "10%", 15 to "15%", 20 to "20%").forEach { (pct, label) ->
+              val offLabel = stringResource(R.string.battery_off)
+              listOf(0 to offLabel, 10 to "10%", 15 to "15%", 20 to "20%").forEach { (pct, label) ->
                 val selected = state.lowBatteryGuardPercent == pct
                 Box(
                   modifier =
@@ -529,13 +559,13 @@ fun WidgetSetupScreen(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-              text = "OPEN SOURCE",
+              text = stringResource(R.string.open_source_title),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurface,
             )
           }
           Text(
-            text = "Caffeine is free and open source under GPL-3.0. Original project by Shoaib Hossain (MIT).",
+            text = stringResource(R.string.open_source_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -581,7 +611,7 @@ private fun NothingWidget2x2LiveMirror(
 
   val timerInsideCup =
     when {
-      !state.isActive -> shownDuration.shortLabel
+      !state.isActive -> stringResource(shownDuration.shortLabelRes)
       shownDuration == CaffeineDuration.INFINITE -> "∞"
       else -> formatRemainingTime(state.remainingMs)
     }
@@ -766,12 +796,13 @@ private fun NothingWidget2x2LiveMirror(
           },
           label = "nothing_music_cup_slide",
         ) { targetDuration ->
+          val targetShortLabel = stringResource(targetDuration.shortLabelRes)
           val slotTimer =
             when {
-              !state.isActive -> targetDuration.shortLabel
+              !state.isActive -> targetShortLabel
               targetDuration == CaffeineDuration.INFINITE -> "∞"
               targetDuration == shownDuration -> formatRemainingTime(state.remainingMs)
-              else -> targetDuration.shortLabel
+              else -> targetShortLabel
             }
           CoffeeCupFillIcon(
             isActive = state.isActive,
@@ -801,7 +832,7 @@ private fun NothingWidget2x2LiveMirror(
         ) {
           Icon(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
-            contentDescription = "Decrease duration",
+            contentDescription = stringResource(R.string.widget_prev_cd),
             tint =
               if (shownDuration == CaffeineDuration.FIFTEEN_MIN) chevronDisabledColor
               else chevronEnabledColor,
@@ -836,7 +867,7 @@ private fun NothingWidget2x2LiveMirror(
         ) {
           Icon(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-            contentDescription = "Increase duration",
+            contentDescription = stringResource(R.string.widget_next_cd),
             tint =
               if (shownDuration == CaffeineDuration.INFINITE) chevronDisabledColor
               else chevronEnabledColor,
@@ -850,11 +881,11 @@ private fun NothingWidget2x2LiveMirror(
 
 private fun tryPinWidgetToHome(context: Context): String {
   if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-    return "Long-press your home screen, tap Widgets, and drag Caffeine Control onto your screen."
+    return context.getString(R.string.pin_feedback_old_android)
   }
   val appWidgetManager = AppWidgetManager.getInstance(context)
   if (!appWidgetManager.isRequestPinAppWidgetSupported) {
-    return "Your current launcher doesn't support one-tap pinning. Long-press your home screen -> Widgets -> Caffeine."
+    return context.getString(R.string.pin_feedback_unsupported)
   }
   val provider = ComponentName(context, CaffeineWidgetProvider::class.java)
   val callbackIntent = Intent(context, CaffeineWidgetProvider::class.java)
@@ -867,8 +898,8 @@ private fun tryPinWidgetToHome(context: Context): String {
     )
   val requested = appWidgetManager.requestPinAppWidget(provider, null, successCallback)
   return if (requested) {
-    "2×2 Caffeine widget pin prompt sent to your launcher."
+    context.getString(R.string.pin_feedback_prompt_sent)
   } else {
-    "Long-press your home screen -> Widgets -> Caffeine to add the 2×2 widget."
+    context.getString(R.string.pin_feedback_manual)
   }
 }

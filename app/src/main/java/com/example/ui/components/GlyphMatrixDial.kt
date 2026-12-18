@@ -31,6 +31,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.ui.theme.NothingRed
 import com.example.ui.util.NothingHaptics
 import kotlin.math.PI
@@ -204,9 +206,9 @@ fun GlyphMatrixDial(
 
   val statusCd =
     if (isActive) {
-      "Caffeine active. Tap Glyph Matrix to stop, swipe left to increase time, swipe right to decrease."
+      stringResource(R.string.glyph_status_active)
     } else {
-      "Caffeine standby. Tap Glyph Matrix to start, swipe left to increase time, swipe right to decrease."
+      stringResource(R.string.glyph_status_standby)
     }
 
   Box(
