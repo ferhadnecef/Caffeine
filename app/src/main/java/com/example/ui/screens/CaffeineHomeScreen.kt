@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -32,6 +35,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.BatteryStd
 import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.AlertDialog
@@ -57,11 +61,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
@@ -70,6 +77,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
 import com.example.model.DeviceTelemetry
@@ -90,6 +98,7 @@ fun CaffeineHomeScreen(
   modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
+  val context = LocalContext.current
   var showHelpDialog by rememberSaveable { mutableStateOf(false) }
 
   if (showHelpDialog) {
@@ -122,7 +131,79 @@ fun CaffeineHomeScreen(
         onSelectDuration = onSelectDuration,
         onExtendFiveMinutes = onExtendFiveMinutes,
       )
+
+      Spacer(modifier = Modifier.height(24.dp))
+
+      ObtainiumButton(
+        onClick = {
+          val repoUrl = "https://github.com/ferhadnecef/Caffeine"
+          val uri = Uri.parse("obtainium://add?url=" + Uri.encode(repoUrl))
+          try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+          } catch (e: Exception) {
+            Toast.makeText(context, R.string.obtainium_not_installed, Toast.LENGTH_SHORT).show()
+          }
+        }
+      )
+
+      Spacer(modifier = Modifier.height(8.dp))
     }
+  }
+}
+
+@Composable
+private fun ObtainiumButton(
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val shape = RoundedCornerShape(22.dp)
+  Row(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .clip(shape)
+        .background(Brush.linearGradient(listOf(NothingRed, Color(0xFF3E8BFF))))
+        .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
+        .clickable(onClick = onClick)
+        .padding(horizontal = 16.dp, vertical = 14.dp)
+        .testTag("obtainium_button"),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Box(
+      modifier =
+        Modifier
+          .size(40.dp)
+          .clip(CircleShape)
+          .background(Color.White.copy(alpha = 0.18f)),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.Download,
+        contentDescription = null,
+        tint = Color.White,
+        modifier = Modifier.size(22.dp),
+      )
+    }
+    Spacer(modifier = Modifier.width(12.dp))
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text = stringResource(R.string.obtainium_title),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = Color.White,
+      )
+      Text(
+        text = stringResource(R.string.obtainium_subtitle),
+        style = MaterialTheme.typography.labelSmall,
+        color = Color.White.copy(alpha = 0.85f),
+      )
+    }
+    Icon(
+      imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+      contentDescription = null,
+      tint = Color.White.copy(alpha = 0.9f),
+      modifier = Modifier.size(18.dp),
+    )
   }
 }
 

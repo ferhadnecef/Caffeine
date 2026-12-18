@@ -35,4 +35,7 @@
     <string name="licenses_third_party_desc">AndroidX, Jetpack Compose, Kotlin, kotlinx.coroutines — Apache-2.0</string>
     <string name="licenses_view">Показать полный текст</string>
     <string name="back">Назад</string>
+    <string name="obtainium_title">Obtainium</string>
+    <string name="obtainium_subtitle">Автообновления с GitHub</string>
+    <string name="obtainium_not_installed">Obtainium не установлен</string>
 </resources>
