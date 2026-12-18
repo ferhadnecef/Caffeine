@@ -35,7 +35,7 @@
     <string name="home_subtitle_active">Screen locked awake · %1$s</string>
     <string name="home_subtitle_ready">Ready · %1$s</string>
     <string name="action_stop_caffeine">Stop</string>
-    <string name="action_start_caffeine">Start %1$s</string>
+    <string name="action_start_caffeine">Start</string>
     <string name="action_extend_5m">5m</string>
     <string name="telemetry_battery">Battery</string>
     <string name="telemetry_battery_charging">Charging</string>

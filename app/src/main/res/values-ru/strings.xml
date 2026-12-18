@@ -36,7 +36,7 @@
     <string name="home_subtitle_active">Экран не гаснет · %1$s</string>
     <string name="home_subtitle_ready">Готово · %1$s</string>
     <string name="action_stop_caffeine">Стоп</string>
-    <string name="action_start_caffeine">Старт %1$s</string>
+    <string name="action_start_caffeine">Старт</string>
     <string name="action_extend_5m">5м</string>
     <string name="telemetry_battery">Батарея</string>
     <string name="telemetry_battery_charging">Зарядка</string>

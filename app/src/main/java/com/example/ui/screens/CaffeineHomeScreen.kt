@@ -23,13 +23,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.BatteryStd
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.PowerSettingsNew
+import androidx.compose.material.icons.outlined.PriorityHigh
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -184,7 +184,7 @@ private fun TopTelemetryHeader(
             .testTag("about_button"),
       ) {
         Icon(
-          imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
+          imageVector = Icons.Outlined.PriorityHigh,
           contentDescription = stringResource(R.string.about_title),
           tint = MaterialTheme.colorScheme.onSurface,
         )
@@ -333,12 +333,9 @@ private fun ReadoutAndActions(
           if (state.isActive) {
             stringResource(R.string.action_stop_caffeine)
           } else {
-            stringResource(
-              R.string.action_start_caffeine,
-              stringResource(state.selectedDuration.shortLabelRes),
-            )
+            stringResource(R.string.action_start_caffeine)
           },
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
         fontWeight = FontWeight.Bold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
