@@ -1,5 +1,7 @@
 <div align="center">
 
+[![Obtainium](https://img.shields.io/badge/Obtainium-8250df?style=flat)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.ferhad.caffeine%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fferhadnecef%2FCaffeine%22%2C%22author%22%3A%22ferhadnecef%22%2C%22name%22%3A%22Caffeine%22%7D)
+
 # Caffeine
 
 **Минималистичная утилита для Android, которая не даёт экрану гаснуть.**  
