@@ -15,9 +15,14 @@
 
 ## Скриншоты
 
-| Главный экран | Виджет |
-| :---: | :---: |
-| ![Главный экран](screenshots/home.jpg) | ![Виджет](screenshots/widget.jpg) |
+<p align="center">
+  <img src="screenshots/1.jpg" width="30%" alt="Скриншот 1" />
+  <img src="screenshots/2.jpg" width="30%" alt="Скриншот 2" />
+  <img src="screenshots/3.jpg" width="30%" alt="Скриншот 3" />
+  <img src="screenshots/4.jpg" width="30%" alt="Скриншот 4" />
+  <img src="screenshots/5.jpg" width="30%" alt="Скриншот 5" />
+  <img src="screenshots/6.jpg" width="30%" alt="Скриншот 6" />
+</p>
 
 ---
 
