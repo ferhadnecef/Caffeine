@@ -393,7 +393,7 @@ class CaffeineService : Service() {
     if (Build.VERSION.SDK_INT >= 36) {
       val chip = if (isInfinite) "∞" else formatChipText(state)
       builder.setShortCriticalText(chip)
-      if (Build.VERSION.SDK_INT_MINOR >= 1) {
+      if (sdkIntMinor >= 1) {
         builder.setRequestPromotedOngoing(true)
       }
     }
@@ -462,6 +462,16 @@ class CaffeineService : Service() {
     const val ACTION_SYNC_STATE = "com.ferhad.caffeine.action.CAFFEINE_SYNC_STATE"
     const val EXTRA_DURATION_ID = "extra_duration_id"
     const val EXTRA_FROM_WIDGET = "extra_from_widget"
+
+    // SDK_INT_MINOR is @hide in the SDK stubs, so read it via reflection at runtime.
+    // Android 16 QPR1 (minor >= 1) is the first release with setRequestPromotedOngoing().
+    private val sdkIntMinor: Int by lazy {
+      try {
+        Build.VERSION::class.java.getField("SDK_INT_MINOR").getInt(null)
+      } catch (_: Exception) {
+        0
+      }
+    }
 
     @Volatile var isServiceRunning: Boolean = false
       private set
