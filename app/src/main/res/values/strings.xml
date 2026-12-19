@@ -27,8 +27,6 @@
     <string name="widget_toggle_cd">Toggle Caffeine</string>
     <string name="widget_prev_cd">Decrease Caffeine duration</string>
     <string name="widget_next_cd">Increase Caffeine duration</string>
-    <string name="capsule_title">Magic Capsule</string>
-    <string name="capsule_subtitle">Show a floating coffee + timer capsule while Caffeine is active.</string>
     <string name="tab_caffeine">Caffeine</string>
     <string name="tab_widget">Widget &amp; system</string>
     <string name="home_subtitle_infinite">Infinite keep-awake active</string>

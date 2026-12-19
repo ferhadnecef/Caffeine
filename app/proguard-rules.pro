@@ -13,8 +13,8 @@
 #}
 
 -keepattributes *Annotation*
--keep public class com.example.MainActivity
--keep public class com.example.service.CaffeineService
--keep public class com.example.tile.CaffeineTileService
--keep public class com.example.tile.TilePreferencesActivity
--keep public class com.example.widget.CaffeineWidgetProvider
+-keep public class com.ferhad.caffeine.MainActivity
+-keep public class com.ferhad.caffeine.service.CaffeineService
+-keep public class com.ferhad.caffeine.tile.CaffeineTileService
+-keep public class com.ferhad.caffeine.tile.TilePreferencesActivity
+-keep public class com.ferhad.caffeine.widget.CaffeineWidgetProvider
