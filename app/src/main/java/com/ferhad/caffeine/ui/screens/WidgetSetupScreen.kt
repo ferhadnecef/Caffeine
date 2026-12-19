@@ -8,32 +8,15 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,15 +30,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AddToHomeScreen
 import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Coffee
-import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.AlertDialog
@@ -73,24 +50,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -98,21 +66,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ferhad.caffeine.R
-import com.ferhad.caffeine.model.CaffeineDuration
 import com.ferhad.caffeine.model.CaffeineState
 import com.ferhad.caffeine.model.QuickTileMode
-import com.ferhad.caffeine.model.formatRemainingTime
 import com.ferhad.caffeine.tile.CaffeineTileService
-import com.ferhad.caffeine.ui.components.CoffeeCupFillIcon
-import com.ferhad.caffeine.ui.theme.NothingBorderDark
-import com.ferhad.caffeine.ui.theme.NothingBorderLight
-import com.ferhad.caffeine.ui.theme.NothingCharcoal
-import com.ferhad.caffeine.ui.theme.NothingPaperCard
-import com.ferhad.caffeine.ui.theme.MagicBlue
+import com.ferhad.caffeine.ui.theme.CaffeineBlue
 import com.ferhad.caffeine.ui.util.CaffeineHaptics
 import com.ferhad.caffeine.widget.CaffeineWidgetProvider
-import kotlin.math.abs
-import kotlin.math.hypot
 
 @Composable
 fun WidgetSetupScreen(
@@ -207,7 +166,7 @@ fun WidgetSetupScreen(
             Icon(
               imageVector = Icons.Outlined.Widgets,
               contentDescription = null,
-              tint = MagicBlue,
+              tint = CaffeineBlue,
               modifier = Modifier.size(16.dp),
             )
             Text(
@@ -230,7 +189,7 @@ fun WidgetSetupScreen(
                     stringResource(R.string.widget_badge_2x2)
                   },
                 style = MaterialTheme.typography.labelSmall,
-                color = if (activeWidgetCount > 0) MagicBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (activeWidgetCount > 0) CaffeineBlue else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 maxLines = 1,
               )
@@ -330,11 +289,11 @@ fun WidgetSetupScreen(
                     .height(44.dp)
                     .clip(CircleShape)
                     .background(
-                      if (selected) MagicBlue else MaterialTheme.colorScheme.surfaceVariant
+                      if (selected) CaffeineBlue else MaterialTheme.colorScheme.surfaceVariant
                     )
                     .border(
                       width = 1.dp,
-                      color = if (selected) MagicBlue else MaterialTheme.colorScheme.outline,
+                      color = if (selected) CaffeineBlue else MaterialTheme.colorScheme.outline,
                       shape = CircleShape,
                     )
                     .clickable {
@@ -420,8 +379,8 @@ fun WidgetSetupScreen(
       if (!hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         Surface(
           shape = RoundedCornerShape(22.dp),
-          color = MagicBlue.copy(alpha = 0.12f),
-          border = BorderStroke(1.dp, MagicBlue.copy(alpha = 0.45f)),
+          color = CaffeineBlue.copy(alpha = 0.12f),
+          border = BorderStroke(1.dp, CaffeineBlue.copy(alpha = 0.45f)),
           modifier = Modifier.fillMaxWidth(),
         ) {
           Row(
@@ -432,7 +391,7 @@ fun WidgetSetupScreen(
             Icon(
               imageVector = Icons.Outlined.NotificationsActive,
               contentDescription = null,
-              tint = MagicBlue,
+              tint = CaffeineBlue,
             )
             Column(modifier = Modifier.weight(1f)) {
               Text(
@@ -449,13 +408,13 @@ fun WidgetSetupScreen(
             OutlinedButton(
               onClick = onRequestNotificationPermission,
               shape = CircleShape,
-              border = BorderStroke(1.dp, MagicBlue),
+              border = BorderStroke(1.dp, CaffeineBlue),
               modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
               Text(
                 stringResource(R.string.allow),
                 style = MaterialTheme.typography.labelMedium,
-                color = MagicBlue,
+                color = CaffeineBlue,
               )
             }
           }
@@ -500,7 +459,7 @@ fun WidgetSetupScreen(
               colors =
                 SwitchDefaults.colors(
                   checkedThumbColor = Color.White,
-                  checkedTrackColor = MagicBlue,
+                  checkedTrackColor = CaffeineBlue,
                 ),
             )
           }
@@ -596,296 +555,6 @@ fun WidgetSetupScreen(
   }
 }
 
-@Composable
-private fun NothingWidget2x2LiveMirror(
-  state: CaffeineState,
-  onToggle: () -> Unit,
-  onSwipeLeftIncrease: () -> Unit,
-  onSwipeRightDecrease: () -> Unit,
-) {
-  val view = LocalView.current
-  val density = LocalDensity.current
-  val stepThresholdPx = remember(density) { with(density) { 24.dp.toPx() } }
-  val minFlickPx = remember(density) { with(density) { 9.dp.toPx() } }
-
-  val shownDuration =
-    if (state.isActive) (state.activeDuration ?: state.selectedDuration) else state.selectedDuration
-  val currentDuration by rememberUpdatedState(shownDuration)
-  val currentIncrease by rememberUpdatedState(onSwipeLeftIncrease)
-  val currentDecrease by rememberUpdatedState(onSwipeRightDecrease)
-  val currentToggle by rememberUpdatedState(onToggle)
-  val currentActive by rememberUpdatedState(state.isActive)
-
-  val timerInsideCup =
-    when {
-      !state.isActive -> stringResource(shownDuration.shortLabelRes)
-      shownDuration == CaffeineDuration.INFINITE -> "∞"
-      else -> formatRemainingTime(state.remainingMs)
-    }
-
-  var dragAccumulator by remember { mutableFloatStateOf(0f) }
-  var isDragging by remember { mutableStateOf(false) }
-  // -1 = swiped left / stepped up (slides out left, enters from right)
-  // +1 = swiped right / stepped down (slides out right, enters from left)
-  var slideDirection by remember { mutableIntStateOf(-1) }
-
-  val animatedCupTranslation by
-    animateFloatAsState(
-      targetValue = if (isDragging) dragAccumulator.coerceIn(-44f, 44f) else 0f,
-      animationSpec = spring(dampingRatio = 0.72f, stiffness = 500f),
-      label = "widget_cup_drag_follow",
-    )
-
-  val animatedScale by
-    animateFloatAsState(
-      targetValue = if (isDragging) 0.96f else 1f,
-      animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
-      label = "widget_swipe_scale",
-    )
-
-  val triggerIncrease = {
-    val atMax = currentDuration == CaffeineDuration.INFINITE
-    slideDirection = -1
-    CaffeineHaptics.performSwipeDetent(view, hitBoundary = atMax)
-    if (!atMax) currentIncrease()
-  }
-
-  val triggerDecrease = {
-    val atMin = currentDuration == CaffeineDuration.FIFTEEN_MIN
-    slideDirection = 1
-    CaffeineHaptics.performSwipeDetent(view, hitBoundary = atMin)
-    if (!atMin) currentDecrease()
-  }
-
-  val isDark = isSystemInDarkTheme()
-  val widgetBg = if (isDark) NothingCharcoal else NothingPaperCard
-  val widgetBorder =
-    if (state.isActive) MagicBlue.copy(alpha = 0.55f)
-    else if (isDark) NothingBorderDark else NothingBorderLight
-  val chevronEnabledColor = if (isDark) Color(0xFF9E9EA7) else Color(0xFF4A4A54)
-  val chevronDisabledColor = if (isDark) Color(0xFF45454D) else Color(0xFFC4C4CC)
-  val inactiveDotColor = if (isDark) Color(0xFF3A3A40) else Color(0xFFCFCFD6)
-
-  Box(
-    modifier =
-      Modifier
-        .size(196.dp)
-        .aspectRatio(1f)
-        .scale(animatedScale)
-        .clip(RoundedCornerShape(26.dp))
-        .background(widgetBg)
-        .border(
-          width = 1.dp,
-          color = widgetBorder,
-          shape = RoundedCornerShape(26.dp),
-        )
-        .padding(horizontal = 10.dp, vertical = 10.dp)
-        .testTag("widget_preview_2x2"),
-  ) {
-    Column(
-      modifier = Modifier.fillMaxSize(),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.SpaceBetween,
-    ) {
-      // Nothing Music Player style horizontally-sliding cup carousel with unified tap+swipe
-      Box(
-        modifier =
-          Modifier
-            .weight(1f)
-            .fillMaxWidth()
-            .pointerInput(stepThresholdPx, minFlickPx) {
-              val touchSlop = viewConfiguration.touchSlop
-              awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                var dragX = 0f
-                var dragY = 0f
-                var stepAccum = 0f
-                var isHorizontal = false
-                var movedBeyondSlop = false
-                var stepped = false
-
-                while (true) {
-                  val event = awaitPointerEvent()
-                  val change = event.changes.firstOrNull { it.id == down.id }
-                  if (change == null) {
-                    isDragging = false
-                    dragAccumulator = 0f
-                    break
-                  }
-
-                  if (!change.pressed) {
-                    if (isHorizontal) {
-                      change.consume()
-                      if (!stepped && abs(dragX) >= minFlickPx) {
-                        if (dragX < 0f) triggerIncrease() else triggerDecrease()
-                      }
-                    } else if (!movedBeyondSlop && !change.isConsumed) {
-                      change.consume()
-                      CaffeineHaptics.performHeatingToggle(view, turningOn = !currentActive)
-                      currentToggle()
-                    }
-                    isDragging = false
-                    dragAccumulator = 0f
-                    break
-                  }
-
-                  val delta = change.positionChange()
-                  dragX += delta.x
-                  dragY += delta.y
-
-                  if (!movedBeyondSlop && hypot(dragX, dragY) > touchSlop * 0.65f) {
-                    movedBeyondSlop = true
-                    if (abs(dragX) >= abs(dragY)) {
-                      isHorizontal = true
-                      isDragging = true
-                    } else {
-                      isDragging = false
-                      dragAccumulator = 0f
-                      break
-                    }
-                  }
-
-                  if (isHorizontal) {
-                    change.consume()
-                    stepAccum += delta.x
-                    dragAccumulator = stepAccum
-                    while (stepAccum <= -stepThresholdPx) {
-                      stepAccum += stepThresholdPx
-                      stepped = true
-                      triggerIncrease()
-                    }
-                    while (stepAccum >= stepThresholdPx) {
-                      stepAccum -= stepThresholdPx
-                      stepped = true
-                      triggerDecrease()
-                    }
-                  }
-                }
-              }
-            }
-            .graphicsLayer {
-              translationX = animatedCupTranslation * 0.55f
-              alpha = (1f - (abs(animatedCupTranslation) / 140f)).coerceIn(0.75f, 1f)
-            },
-        contentAlignment = Alignment.Center,
-      ) {
-        AnimatedContent(
-          targetState = shownDuration,
-          transitionSpec = {
-            val dir = slideDirection
-            if (dir <= 0) {
-              (slideInHorizontally(
-                animationSpec = spring(dampingRatio = 0.80f, stiffness = 420f),
-                initialOffsetX = { fullWidth -> (fullWidth * 0.55f).toInt() },
-              ) +
-                fadeIn(animationSpec = tween(220)) +
-                scaleIn(initialScale = 0.88f, animationSpec = tween(220))) togetherWith
-                (slideOutHorizontally(
-                  animationSpec = tween(200),
-                  targetOffsetX = { fullWidth -> -(fullWidth * 0.55f).toInt() },
-                ) +
-                  fadeOut(animationSpec = tween(180)) +
-                  scaleOut(targetScale = 0.88f, animationSpec = tween(180)))
-            } else {
-              (slideInHorizontally(
-                animationSpec = spring(dampingRatio = 0.80f, stiffness = 420f),
-                initialOffsetX = { fullWidth -> -(fullWidth * 0.55f).toInt() },
-              ) +
-                fadeIn(animationSpec = tween(220)) +
-                scaleIn(initialScale = 0.88f, animationSpec = tween(220))) togetherWith
-                (slideOutHorizontally(
-                  animationSpec = tween(200),
-                  targetOffsetX = { fullWidth -> (fullWidth * 0.55f).toInt() },
-                ) +
-                  fadeOut(animationSpec = tween(180)) +
-                  scaleOut(targetScale = 0.88f, animationSpec = tween(180)))
-            }
-          },
-          label = "nothing_music_cup_slide",
-        ) { targetDuration ->
-          val targetShortLabel = stringResource(targetDuration.shortLabelRes)
-          val slotTimer =
-            when {
-              !state.isActive -> targetShortLabel
-              targetDuration == CaffeineDuration.INFINITE -> "∞"
-              targetDuration == shownDuration -> formatRemainingTime(state.remainingMs)
-              else -> targetShortLabel
-            }
-          CoffeeCupFillIcon(
-            isActive = state.isActive,
-            isInfiniteMode = targetDuration == CaffeineDuration.INFINITE,
-            progressFraction = if (targetDuration == shownDuration) state.progressFraction else 1f,
-            timerText = slotTimer,
-            isDark = isDark,
-            modifier = Modifier.fillMaxSize().padding(4.dp),
-          )
-        }
-      }
-
-      // Minimal Nothing Music Player bottom bar: ‹  • • • • •  ›
-      Row(
-        modifier = Modifier.fillMaxWidth().height(34.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Box(
-          modifier =
-            Modifier
-              .size(34.dp)
-              .clip(CircleShape)
-              .clickable { triggerDecrease() }
-              .testTag("widget_preview_prev"),
-          contentAlignment = Alignment.Center,
-        ) {
-          Icon(
-            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
-            contentDescription = stringResource(R.string.widget_prev_cd),
-            tint =
-              if (shownDuration == CaffeineDuration.FIFTEEN_MIN) chevronDisabledColor
-              else chevronEnabledColor,
-            modifier = Modifier.size(16.dp),
-          )
-        }
-
-        Row(
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          CaffeineDuration.entries.forEach { preset ->
-            val activeDot = preset == shownDuration
-            val dotSize by animateDpAsState(if (activeDot) 6.dp else 5.dp, label = "dot_size")
-            val dotColor by
-              animateColorAsState(
-                if (activeDot) MagicBlue else inactiveDotColor,
-                label = "dot_color",
-              )
-            Box(modifier = Modifier.size(dotSize).clip(CircleShape).background(dotColor))
-          }
-        }
-
-        Box(
-          modifier =
-            Modifier
-              .size(34.dp)
-              .clip(CircleShape)
-              .clickable { triggerIncrease() }
-              .testTag("widget_preview_next"),
-          contentAlignment = Alignment.Center,
-        ) {
-          Icon(
-            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-            contentDescription = stringResource(R.string.widget_next_cd),
-            tint =
-              if (shownDuration == CaffeineDuration.INFINITE) chevronDisabledColor
-              else chevronEnabledColor,
-            modifier = Modifier.size(16.dp),
-          )
-        }
-      }
-    }
-  }
-}
-
 private fun tryPinWidgetToHome(context: Context): String {
   if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
     return context.getString(R.string.pin_feedback_old_android)
@@ -927,7 +596,7 @@ private fun CaffeineHelpDialog(onDismiss: () -> Unit) {
             Modifier
               .size(8.dp)
               .clip(CircleShape)
-              .background(MagicBlue)
+              .background(CaffeineBlue)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
@@ -974,7 +643,7 @@ private fun CaffeineHelpDialog(onDismiss: () -> Unit) {
         Text(
           text = stringResource(R.string.help_close),
           style = MaterialTheme.typography.labelLarge,
-          color = MagicBlue,
+          color = CaffeineBlue,
         )
       }
     },

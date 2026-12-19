@@ -110,7 +110,7 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
       views.setInt(
         R.id.widget_root,
         "setBackgroundResource",
-        if (isActive) R.drawable.widget_bg_nothing_active else R.drawable.widget_bg_nothing,
+        if (isActive) R.drawable.widget_bg_active else R.drawable.widget_bg,
       )
 
       val timerInsideCup =
@@ -129,7 +129,6 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
           isDark = isDark,
         )
       views.setImageViewBitmap(R.id.widget_cup_slot_0, cupBitmap)
-      views.setImageViewBitmap(R.id.widget_cup_slot_1, cupBitmap)
 
       val togglePendingIntent =
         CaffeineService.buildServicePendingIntent(
@@ -140,9 +139,7 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
           fromWidget = true,
         )
       views.setOnClickPendingIntent(R.id.widget_root, togglePendingIntent)
-      views.setOnClickPendingIntent(R.id.widget_cup_flipper, togglePendingIntent)
       views.setOnClickPendingIntent(R.id.widget_cup_slot_0, togglePendingIntent)
-      views.setOnClickPendingIntent(R.id.widget_cup_slot_1, togglePendingIntent)
 
       val dotIds =
         intArrayOf(

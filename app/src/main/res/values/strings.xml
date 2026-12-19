@@ -115,8 +115,6 @@
     <string name="tile_status_off">Off</string>
     <string name="tile_status_off_duration">Off · %1$s</string>
     <string name="tile_content_desc">%1$s, %2$s</string>
-    <string name="glyph_status_active">Caffeine active. Tap Glyph Matrix to stop, swipe left to increase time, swipe right to decrease.</string>
-    <string name="glyph_status_standby">Caffeine standby. Tap Glyph Matrix to start, swipe left to increase time, swipe right to decrease.</string>
     <string name="help_title">How Caffeine works</string>
     <string name="help_intro">Caffeine keeps your screen awake temporarily without changing your system Display Timeout setting.</string>
     <string name="help_step1_title">1. Tap the cup to toggle</string>

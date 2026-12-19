@@ -3,7 +3,7 @@
     android:height="56dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Nothing Red rising steam & coffee fill inside monochrome white cup -->
+    <!-- Rising steam & coffee fill inside monochrome white cup -->
     <path
         android:fillColor="#1667FF"
         android:pathData="M11,2.8m-1.1,0a1.1,1.1 0,1 1,2.2 0a1.1,1.1 0,1 1,-2.2 0" />

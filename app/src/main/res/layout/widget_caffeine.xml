@@ -3,39 +3,23 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg_nothing"
+    android:background="@drawable/widget_bg"
     android:gravity="center"
     android:orientation="vertical"
     android:paddingHorizontal="10dp"
     android:paddingTop="8dp"
     android:paddingBottom="6dp">
 
-    <!-- Centerpiece: 2-Slot Animated ViewFlipper (zero Binder bloat, smooth slide transitions) -->
-    <ViewFlipper
-        android:id="@+id/widget_cup_flipper"
+    <!-- Centerpiece: dot-matrix coffee cup -->
+    <ImageView
+        android:id="@+id/widget_cup_slot_0"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:autoStart="false"
-        android:inAnimation="@anim/widget_cup_in"
-        android:outAnimation="@anim/widget_cup_out">
+        android:contentDescription="@string/widget_toggle_cd"
+        android:scaleType="fitCenter" />
 
-        <ImageView
-            android:id="@+id/widget_cup_slot_0"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@string/widget_toggle_cd"
-            android:scaleType="fitCenter" />
-
-        <ImageView
-            android:id="@+id/widget_cup_slot_1"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@string/widget_toggle_cd"
-            android:scaleType="fitCenter" />
-    </ViewFlipper>
-
-    <!-- Minimal Nothing Music Player bottom bar: ‹  • • • • •  › -->
+    <!-- Bottom control bar: ‹  • • • • •  › -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="34dp"

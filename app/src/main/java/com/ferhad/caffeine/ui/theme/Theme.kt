@@ -10,49 +10,49 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-private val NothingDarkColorScheme =
+private val CaffeineDarkColorScheme =
   darkColorScheme(
-    primary = NothingWhite,
-    onPrimary = NothingBlack,
-    primaryContainer = NothingSurfaceElevated,
-    onPrimaryContainer = NothingWhite,
-    secondary = MagicBlue,
+    primary = CaffeineWhite,
+    onPrimary = CaffeineBlack,
+    primaryContainer = CaffeineSurfaceElevated,
+    onPrimaryContainer = CaffeineWhite,
+    secondary = CaffeineBlue,
     onSecondary = Color.White,
-    secondaryContainer = MagicBlueSoft,
-    onSecondaryContainer = NothingWhite,
-    tertiary = NothingMutedDark,
-    background = NothingBlack,
-    onBackground = NothingWhite,
-    surface = NothingCharcoal,
-    onSurface = NothingWhite,
-    surfaceVariant = NothingSurfaceElevated,
-    onSurfaceVariant = NothingMutedDark,
-    outline = NothingBorderDark,
+    secondaryContainer = CaffeineBlueSoft,
+    onSecondaryContainer = CaffeineWhite,
+    tertiary = CaffeineMutedDark,
+    background = CaffeineBlack,
+    onBackground = CaffeineWhite,
+    surface = CaffeineCharcoal,
+    onSurface = CaffeineWhite,
+    surfaceVariant = CaffeineSurfaceElevated,
+    onSurfaceVariant = CaffeineMutedDark,
+    outline = CaffeineBorderDark,
     outlineVariant = Color(0xFF1F1F24),
   )
 
-private val NothingLightColorScheme =
+private val CaffeineLightColorScheme =
   lightColorScheme(
-    primary = NothingInk,
+    primary = CaffeineInk,
     onPrimary = Color.White,
-    primaryContainer = NothingPaperElevated,
-    onPrimaryContainer = NothingInk,
-    secondary = MagicBlue,
+    primaryContainer = CaffeinePaperElevated,
+    onPrimaryContainer = CaffeineInk,
+    secondary = CaffeineBlue,
     onSecondary = Color.White,
-    secondaryContainer = MagicBlueSoft,
-    onSecondaryContainer = NothingInk,
-    tertiary = NothingMutedLight,
-    background = NothingPaper,
-    onBackground = NothingInk,
-    surface = NothingPaperCard,
-    onSurface = NothingInk,
-    surfaceVariant = NothingPaperElevated,
-    onSurfaceVariant = NothingMutedLight,
-    outline = NothingBorderLight,
+    secondaryContainer = CaffeineBlueSoft,
+    onSecondaryContainer = CaffeineInk,
+    tertiary = CaffeineMutedLight,
+    background = CaffeinePaper,
+    onBackground = CaffeineInk,
+    surface = CaffeinePaperCard,
+    onSurface = CaffeineInk,
+    surfaceVariant = CaffeinePaperElevated,
+    onSurfaceVariant = CaffeineMutedLight,
+    outline = CaffeineBorderLight,
     outlineVariant = Color(0xFFE6E6E2),
   )
 
-private val NothingShapes =
+private val CaffeineShapes =
   Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(20.dp),
@@ -64,12 +64,12 @@ fun CaffeineTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),
   content: @Composable () -> Unit,
 ) {
-  val colorScheme = if (darkTheme) NothingDarkColorScheme else NothingLightColorScheme
+  val colorScheme = if (darkTheme) CaffeineDarkColorScheme else CaffeineLightColorScheme
 
   MaterialTheme(
     colorScheme = colorScheme,
     typography = Typography,
-    shapes = NothingShapes,
+    shapes = CaffeineShapes,
     content = content,
   )
 }

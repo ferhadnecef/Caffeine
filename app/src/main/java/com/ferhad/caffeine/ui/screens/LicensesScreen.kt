@@ -38,7 +38,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ferhad.caffeine.R
-import com.ferhad.caffeine.ui.theme.MagicBlue
+import com.ferhad.caffeine.ui.theme.CaffeineBlue
 
 private data class LicenseEntry(
   val title: String,
@@ -158,7 +158,7 @@ private fun LicensesListScreen(
             Icon(
               imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
               contentDescription = stringResource(R.string.licenses_view),
-              tint = MagicBlue,
+              tint = CaffeineBlue,
               modifier = Modifier.size(20.dp),
             )
           }

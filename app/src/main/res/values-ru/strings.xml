@@ -116,8 +116,6 @@
     <string name="tile_status_off">Выкл</string>
     <string name="tile_status_off_duration">Выкл · %1$s</string>
     <string name="tile_content_desc">%1$s, %2$s</string>
-    <string name="glyph_status_active">Caffeine активен. Нажмите на Glyph Matrix, чтобы остановить; свайп влево — увеличить время, вправо — уменьшить.</string>
-    <string name="glyph_status_standby">Caffeine в ожидании. Нажмите на Glyph Matrix, чтобы запустить; свайп влево — увеличить время, вправо — уменьшить.</string>
     <string name="help_title">Как работает Caffeine</string>
     <string name="help_intro">Caffeine временно не даёт экрану гаснуть, не меняя системный таймаут экрана.</string>
     <string name="help_step1_title">1. Нажмите на чашку</string>

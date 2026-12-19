@@ -61,7 +61,7 @@ import com.ferhad.caffeine.ui.screens.CaffeineHomeScreen
 import com.ferhad.caffeine.ui.screens.LicensesScreen
 import com.ferhad.caffeine.ui.screens.WidgetSetupScreen
 import com.ferhad.caffeine.ui.theme.CaffeineTheme
-import com.ferhad.caffeine.ui.theme.MagicBlue
+import com.ferhad.caffeine.ui.theme.CaffeineBlue
 
 private enum class CaffeineTab(@StringRes val labelRes: Int) {
   CAFFEINE(R.string.tab_caffeine),
@@ -228,7 +228,7 @@ private fun CaffeineAppShell(
                   NavigationRailItemDefaults.colors(
                     selectedIconColor = Color.White,
                     selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                    indicatorColor = MagicBlue,
+                    indicatorColor = CaffeineBlue,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                   ),
@@ -285,7 +285,7 @@ private fun CaffeineAppShell(
                   NavigationBarItemDefaults.colors(
                     selectedIconColor = Color.White,
                     selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                    indicatorColor = MagicBlue,
+                    indicatorColor = CaffeineBlue,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                   ),

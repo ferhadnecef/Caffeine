@@ -15,9 +15,9 @@
 
 ## Скриншоты
 
-| Главный экран | Виджет | Magic Capsule |
-| :---: | :---: | :---: |
-| ![Главный экран](screenshots/home.jpg) | ![Виджет](screenshots/widget.jpg) | ![Magic Capsule](screenshots/capsule.jpg) |
+| Главный экран | Виджет |
+| :---: | :---: |
+| ![Главный экран](screenshots/home.jpg) | ![Виджет](screenshots/widget.jpg) |
 
 ---
 

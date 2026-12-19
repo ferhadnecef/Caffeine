@@ -392,25 +392,13 @@ class CaffeineService : Service() {
 
     if (Build.VERSION.SDK_INT >= 36) {
       val chip = if (isInfinite) "∞" else formatChipText(state)
-      try {
-        Notification.Builder::class.java
-          .getMethod("setRequestPromotedOngoing", java.lang.Boolean.TYPE)
-          .invoke(builder, true)
-      } catch (_: Exception) {
-      }
-      try {
-        Notification.Builder::class.java
-          .getMethod("setShortCriticalText", CharSequence::class.java)
-          .invoke(builder, chip)
-      } catch (_: Exception) {
+      builder.setShortCriticalText(chip)
+      if (Build.VERSION.SDK_INT_MINOR >= 1) {
+        builder.setRequestPromotedOngoing(true)
       }
     }
 
-    val notification = builder.build()
-    if (Build.VERSION.SDK_INT >= 36) {
-      notification.flags = notification.flags or 0x20000000
-    }
-    return notification
+    return builder.build()
   }
 
   private fun formatChipText(state: CaffeineState): String {

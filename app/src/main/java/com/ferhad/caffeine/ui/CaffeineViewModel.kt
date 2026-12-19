@@ -75,15 +75,6 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
     }
   }
 
-  fun onActivatePresetDirectly(duration: CaffeineDuration) {
-    val current = state.value
-    if (current.isActive && current.activeDuration == duration) {
-      CaffeineService.stop(appContext)
-    } else {
-      CaffeineService.startWithDuration(appContext, duration)
-    }
-  }
-
   fun onIncreaseDuration() {
     val current = state.value
     val base = if (current.isActive) (current.activeDuration ?: current.selectedDuration) else current.selectedDuration

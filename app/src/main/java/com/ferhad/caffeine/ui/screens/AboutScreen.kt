@@ -42,7 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ferhad.caffeine.BuildConfig
 import com.ferhad.caffeine.R
-import com.ferhad.caffeine.ui.theme.MagicBlue
+import com.ferhad.caffeine.ui.theme.CaffeineBlue
 
 private const val CAFFEINE_GITHUB_URL = "https://github.com/ferhadnecef/Caffeine"
 private const val AUTHOR_GITHUB_URL = "https://github.com/ferhadnecef"
@@ -182,7 +182,7 @@ private fun AboutLinkRow(
       Icon(
         imageVector = icon,
         contentDescription = null,
-        tint = MagicBlue,
+        tint = CaffeineBlue,
         modifier = Modifier.size(22.dp),
       )
       Column(modifier = Modifier.weight(1f)) {

@@ -124,7 +124,7 @@ object WidgetCoffeeCupRenderer {
   }
 
   /**
-   * Renders an ultra-minimal Nothing dot-matrix coffee cup bitmap (220x200 px) with precomputed
+   * Renders an ultra-minimal dot-matrix coffee cup bitmap (220x200 px) with precomputed
    * geometry and reused Paint/RectF objects to minimize allocations on ticker updates.
    */
   @Synchronized

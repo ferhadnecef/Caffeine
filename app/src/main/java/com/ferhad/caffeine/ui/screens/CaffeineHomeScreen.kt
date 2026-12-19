@@ -73,7 +73,7 @@ import com.ferhad.caffeine.model.CaffeineState
 import com.ferhad.caffeine.model.DeviceTelemetry
 import com.ferhad.caffeine.model.formatRemainingTime
 import com.ferhad.caffeine.model.formatSystemTimeout
-import com.ferhad.caffeine.ui.theme.MagicBlue
+import com.ferhad.caffeine.ui.theme.CaffeineBlue
 
 @Composable
 fun CaffeineHomeScreen(
@@ -109,6 +109,10 @@ fun CaffeineHomeScreen(
         onOpenAbout = onOpenAbout,
       )
 
+      Spacer(modifier = Modifier.height(16.dp))
+
+      TelemetryRow(state = state, telemetry = telemetry)
+
       Spacer(modifier = Modifier.height(20.dp))
 
       ReadoutAndActions(
@@ -141,7 +145,7 @@ private fun TopTelemetryHeader(
           Modifier
             .size(8.dp)
             .clip(CircleShape)
-            .background(if (isActive) MagicBlue else MaterialTheme.colorScheme.outline)
+            .background(if (isActive) CaffeineBlue else MaterialTheme.colorScheme.outline)
       )
       Spacer(modifier = Modifier.width(8.dp))
       Text(
@@ -162,10 +166,10 @@ private fun TopTelemetryHeader(
             .size(48.dp)
             .minimumInteractiveComponentSize()
             .clip(CircleShape)
-            .background(if (isActive) MagicBlue else MaterialTheme.colorScheme.surface)
+            .background(if (isActive) CaffeineBlue else MaterialTheme.colorScheme.surface)
             .border(
               width = 1.dp,
-              color = if (isActive) MagicBlue else MaterialTheme.colorScheme.outline,
+              color = if (isActive) CaffeineBlue else MaterialTheme.colorScheme.outline,
               shape = CircleShape,
             )
             .clickable {
@@ -284,7 +288,7 @@ private fun ReadoutAndActions(
   Text(
     text = subtitleText,
     style = MaterialTheme.typography.labelMedium,
-    color = if (state.isActive) MagicBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+    color = if (state.isActive) CaffeineBlue else MaterialTheme.colorScheme.onSurfaceVariant,
     textAlign = TextAlign.Center,
   )
 
@@ -317,7 +321,7 @@ private fun ReadoutAndActions(
       shape = CircleShape,
       colors =
         ButtonDefaults.buttonColors(
-          containerColor = if (state.isActive) MagicBlue else MaterialTheme.colorScheme.primary,
+          containerColor = if (state.isActive) CaffeineBlue else MaterialTheme.colorScheme.primary,
           contentColor = if (state.isActive) Color.White else MaterialTheme.colorScheme.onPrimary,
         ),
       contentPadding = PaddingValues(horizontal = 20.dp),
@@ -397,7 +401,7 @@ private fun PresetSelectorRow(
 
           val containerColor =
             when {
-              isCurrentActive && preset == CaffeineDuration.INFINITE -> MagicBlue
+              isCurrentActive && preset == CaffeineDuration.INFINITE -> CaffeineBlue
               isCurrentActive -> MaterialTheme.colorScheme.primary
               isSelectedStandby -> MaterialTheme.colorScheme.surfaceVariant
               else -> Color.Transparent
@@ -538,7 +542,7 @@ private fun TelemetryCard(
         Icon(
           imageVector = icon,
           contentDescription = null,
-          tint = if (highlightRed) MagicBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+          tint = if (highlightRed) CaffeineBlue else MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.size(15.dp),
         )
       }
@@ -553,7 +557,7 @@ private fun TelemetryCard(
       Text(
         text = subValue,
         style = MaterialTheme.typography.labelSmall,
-        color = if (highlightRed) MagicBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+        color = if (highlightRed) CaffeineBlue else MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
