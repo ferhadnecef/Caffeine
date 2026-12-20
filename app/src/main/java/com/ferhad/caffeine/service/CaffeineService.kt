@@ -398,7 +398,12 @@ class CaffeineService : Service() {
       }
     }
 
-    return builder.build()
+    val notification = builder.build()
+    if (Build.VERSION.SDK_INT >= 36) {
+      // Флаг Live Updates (promoted ongoing), чтобы уведомление показывалось «капсулой».
+      notification.flags = notification.flags or 0x20000000
+    }
+    return notification
   }
 
   private fun formatChipText(state: CaffeineState): String {
