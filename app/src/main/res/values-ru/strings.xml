@@ -112,7 +112,6 @@
     <string name="tile_turn_on">Включить · %1$s</string>
     <string name="tile_turn_on_cd">Включить Caffeine на %1$s</string>
     <string name="tile_status_infinite">Бесконечно (∞)</string>
-    <string name="tile_remaining_minutes">%1$d мин</string>
     <string name="tile_status_off_tap">Выкл · нажмите, чтобы задать</string>
     <string name="tile_status_off">Выкл</string>
     <string name="tile_status_off_duration">Выкл · %1$s</string>
