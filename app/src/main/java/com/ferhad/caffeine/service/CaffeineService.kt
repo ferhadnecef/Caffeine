@@ -18,6 +18,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
 import android.service.quicksettings.TileService
@@ -393,17 +394,16 @@ class CaffeineService : Service() {
     if (Build.VERSION.SDK_INT >= 36) {
       val chip = if (isInfinite) "∞" else formatChipText(state)
       builder.setShortCriticalText(chip)
+      // Запрос повышения до Live Updates («капсула»). Пишем extra напрямую — он читается
+      // системой на любой версии Android 16, тогда как setRequestPromotedOngoing() доступен
+      // только с Android 16 QPR1 (API 36.1).
+      builder.addExtras(Bundle().apply { putBoolean("android.requestPromotedOngoing", true) })
       if (sdkIntMinor >= 1) {
         builder.setRequestPromotedOngoing(true)
       }
     }
 
-    val notification = builder.build()
-    if (Build.VERSION.SDK_INT >= 36) {
-      // Флаг Live Updates (promoted ongoing), чтобы уведомление показывалось «капсулой».
-      notification.flags = notification.flags or 0x20000000
-    }
-    return notification
+    return builder.build()
   }
 
   private fun formatChipText(state: CaffeineState): String {
