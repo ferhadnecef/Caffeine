@@ -118,20 +118,23 @@ class CaffeineTileService : TileService() {
 
   private fun syncTile(state: CaffeineState) {
     val tile = qsTile ?: return
-    val baseLabel = getString(R.string.tile_label)
-    tile.label = baseLabel
+    val appName = getString(R.string.tile_label)
 
     val statusText: String
     if (state.isActive) {
       tile.state = Tile.STATE_ACTIVE
-      statusText =
-        if (state.activeDuration == CaffeineDuration.INFINITE) {
-          getString(R.string.tile_status_infinite)
-        } else {
-          formatRemainingMinutes(state)
-        }
+      // Оставшееся время — в самой плитке (надпись), меняется раз в минуту.
+      if (state.activeDuration == CaffeineDuration.INFINITE) {
+        tile.label = "∞"
+        statusText = getString(R.string.tile_status_infinite)
+      } else {
+        val remaining = formatRemainingMinutes(state)
+        tile.label = remaining
+        statusText = remaining
+      }
     } else {
       tile.state = Tile.STATE_INACTIVE
+      tile.label = appName
       statusText =
         when (state.quickTileMode) {
           QuickTileMode.DIALOG_2X1 -> getString(R.string.tile_status_off_tap)
@@ -144,13 +147,14 @@ class CaffeineTileService : TileService() {
         }
     }
 
+    val subtitle = if (state.isActive) appName else statusText
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      tile.subtitle = statusText
+      tile.subtitle = subtitle
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      tile.stateDescription = statusText
+      tile.stateDescription = subtitle
     }
-    tile.contentDescription = getString(R.string.tile_content_desc, baseLabel, statusText)
+    tile.contentDescription = getString(R.string.tile_content_desc, appName, statusText)
     tile.updateTile()
   }
 
