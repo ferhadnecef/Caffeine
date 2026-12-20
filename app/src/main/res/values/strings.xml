@@ -111,6 +111,7 @@
     <string name="tile_turn_on">Turn on · %1$s</string>
     <string name="tile_turn_on_cd">Turn on Caffeine for %1$s</string>
     <string name="tile_status_infinite">Infinite (∞)</string>
+    <string name="tile_remaining_minutes">%1$d min</string>
     <string name="tile_status_off_tap">Off · Tap to set</string>
     <string name="tile_status_off">Off</string>
     <string name="tile_status_off_duration">Off · %1$s</string>

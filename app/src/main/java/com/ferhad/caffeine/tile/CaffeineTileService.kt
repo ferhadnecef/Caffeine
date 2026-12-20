@@ -8,7 +8,6 @@ import com.ferhad.caffeine.data.CaffeineRepository
 import com.ferhad.caffeine.model.CaffeineDuration
 import com.ferhad.caffeine.model.CaffeineState
 import com.ferhad.caffeine.model.QuickTileMode
-import com.ferhad.caffeine.model.formatRemainingTime
 import com.ferhad.caffeine.service.CaffeineService
 import com.ferhad.caffeine.ui.util.CaffeineHaptics
 import kotlinx.coroutines.CoroutineScope
@@ -111,6 +110,12 @@ class CaffeineTileService : TileService() {
     }
   }
 
+  private fun formatRemainingMinutes(state: CaffeineState): String {
+    val remMs = state.remainingMs ?: 0L
+    val minutes = ((remMs + 59_999L) / 60_000L).coerceAtLeast(1)
+    return getString(R.string.tile_remaining_minutes, minutes)
+  }
+
   private fun syncTile(state: CaffeineState) {
     val tile = qsTile ?: return
     val baseLabel = getString(R.string.tile_label)
@@ -123,7 +128,7 @@ class CaffeineTileService : TileService() {
         if (state.activeDuration == CaffeineDuration.INFINITE) {
           getString(R.string.tile_status_infinite)
         } else {
-          formatRemainingTime(state.remainingMs)
+          formatRemainingMinutes(state)
         }
     } else {
       tile.state = Tile.STATE_INACTIVE
