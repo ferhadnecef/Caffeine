@@ -192,7 +192,7 @@ class CaffeineRepository private constructor(context: Context) {
     _state.value = _state.value.copy(quickTileMode = mode)
   }
 
-  fun readDeviceTelemetry(context: Context): DeviceTelemetry {
+  fun readBatteryStatus(context: Context): Pair<Int, Boolean> {
     val batteryIntent =
       context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
     val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -203,6 +203,11 @@ class CaffeineRepository private constructor(context: Context) {
     val isCharging =
       status == BatteryManager.BATTERY_STATUS_CHARGING ||
         status == BatteryManager.BATTERY_STATUS_FULL
+    return batteryPercent to isCharging
+  }
+
+  fun readDeviceTelemetry(context: Context): DeviceTelemetry {
+    val (batteryPercent, isCharging) = readBatteryStatus(context)
 
     val timeoutMs =
       try {

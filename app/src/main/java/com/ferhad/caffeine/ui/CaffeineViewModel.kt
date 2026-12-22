@@ -2,9 +2,13 @@ package com.ferhad.caffeine.ui
 
 import android.app.Application
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import com.ferhad.caffeine.data.CaffeineRepository
 import com.ferhad.caffeine.model.CaffeineDuration
 import com.ferhad.caffeine.model.CaffeineState
@@ -12,13 +16,9 @@ import com.ferhad.caffeine.model.DeviceTelemetry
 import com.ferhad.caffeine.model.QuickTileMode
 import com.ferhad.caffeine.service.CaffeineService
 import com.ferhad.caffeine.widget.CaffeineWidgetProvider
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 
 class CaffeineViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -33,23 +33,46 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
   private val _activeWidgetCount = MutableStateFlow(readWidgetCount())
   val activeWidgetCount: StateFlow<Int> = _activeWidgetCount.asStateFlow()
 
-  private var pollingJob: Job? = null
+  private var batteryReceiverRegistered = false
+  private val batteryReceiver =
+    object : BroadcastReceiver() {
+      override fun onReceive(context: Context?, intent: Intent?) {
+        _telemetry.value = repository.readDeviceTelemetry(appContext)
+      }
+    }
 
   fun setForegroundPolling(active: Boolean) {
     if (active) {
-      if (pollingJob?.isActive == true) return
-      pollingJob =
-        viewModelScope.launch {
-          while (isActive) {
-            _telemetry.value = repository.readDeviceTelemetry(appContext)
-            _activeWidgetCount.value = readWidgetCount()
-            delay(4000L)
-          }
-        }
+      _telemetry.value = repository.readDeviceTelemetry(appContext)
+      _activeWidgetCount.value = readWidgetCount()
+      if (!batteryReceiverRegistered) {
+        ContextCompat.registerReceiver(
+          appContext,
+          batteryReceiver,
+          IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+          ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        batteryReceiverRegistered = true
+      }
     } else {
-      pollingJob?.cancel()
-      pollingJob = null
+      unregisterBatteryReceiver()
     }
+  }
+
+  private fun unregisterBatteryReceiver() {
+    if (batteryReceiverRegistered) {
+      try {
+        appContext.unregisterReceiver(batteryReceiver)
+      } catch (_: Exception) {
+      } finally {
+        batteryReceiverRegistered = false
+      }
+    }
+  }
+
+  override fun onCleared() {
+    unregisterBatteryReceiver()
+    super.onCleared()
   }
 
   fun onToggleCaffeine() {

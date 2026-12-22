@@ -216,7 +216,19 @@ class CaffeineService : Service() {
         while (isActive) {
           val preTickState = repository.state.value
           val isInfinite = preTickState.activeDuration == CaffeineDuration.INFINITE
-          delay(if (isInfinite) 10_000L else 1_000L)
+          val delayMs =
+            if (isInfinite) {
+              10_000L
+            } else {
+              val rem = preTickState.remainingMs ?: 1_000L
+              if (rem <= 1_000L) {
+                rem.coerceAtLeast(1L)
+              } else {
+                val mod = rem % 1_000L
+                if (mod < 50L) 1_000L + mod else mod
+              }
+            }
+          delay(delayMs)
 
           val stillRunning = repository.tick()
           if (!stillRunning) {
@@ -228,8 +240,8 @@ class CaffeineService : Service() {
           val guardPercent = current.lowBatteryGuardPercent
           batteryCheckCounter = (batteryCheckCounter + 1) % 10
           if (guardPercent > 0 && (isInfinite || batteryCheckCounter == 0)) {
-            val telemetry = repository.readDeviceTelemetry(this@CaffeineService)
-            if (!telemetry.isCharging && telemetry.batteryPercent <= guardPercent) {
+            val (batteryPercent, isCharging) = repository.readBatteryStatus(this@CaffeineService)
+            if (!isCharging && batteryPercent <= guardPercent) {
               stopCaffeineSession()
               break
             }
@@ -330,6 +342,12 @@ class CaffeineService : Service() {
   }
 
   private var cachedLargeIcon: Bitmap? = null
+  private val cachedActionIcon: Icon by lazy {
+    Icon.createWithResource(this, R.drawable.ic_caffeine_tile)
+  }
+  private val promotedOngoingExtras: Bundle by lazy {
+    Bundle().apply { putBoolean("android.requestPromotedOngoing", true) }
+  }
 
   private fun buildNotification(state: CaffeineState): Notification {
     val activeDuration = state.activeDuration ?: state.selectedDuration
@@ -373,7 +391,7 @@ class CaffeineService : Service() {
 
     buildLargeIconBitmap()?.let { builder.setLargeIcon(it) }
 
-    val actionIcon = Icon.createWithResource(this, R.drawable.ic_caffeine_tile)
+    val actionIcon = cachedActionIcon
     if (!isInfinite) {
       builder.addAction(
         Notification.Action.Builder(
@@ -397,7 +415,7 @@ class CaffeineService : Service() {
       // Запрос повышения до Live Updates («капсула»). Пишем extra напрямую — он читается
       // системой на любой версии Android 16, тогда как setRequestPromotedOngoing() доступен
       // только с Android 16 QPR1 (API 36.1).
-      builder.addExtras(Bundle().apply { putBoolean("android.requestPromotedOngoing", true) })
+      builder.addExtras(promotedOngoingExtras)
       if (sdkIntMinor >= 1) {
         builder.setRequestPromotedOngoing(true)
       }
